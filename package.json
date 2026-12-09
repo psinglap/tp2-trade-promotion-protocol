@@ -1,0 +1,24 @@
+{
+  "name": "trade-protocol",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prototype: an agentic trade-promotion protocol on Google Cloud (Gemini + BigQuery). Sample data, fictional brand and retailer.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "seed": "node data/seed.js",
+    "run-once": "node --env-file-if-exists=.env run-once.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@google-cloud/bigquery": "^9.7.0",
+    "@google/genai": "^3.8.0",
+    "express": "^5.3.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2"
+  }
+}

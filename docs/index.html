@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TP2 · Trade Promotion Protocol</title>
+<meta name="description" content="TP2: agents that plan, agree, settle and learn from every trade promotion. A working prototype on Gemini and BigQuery.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#202124;--mute:#5f6368;--rule:#dadce0;--panel:#f8f9fa;--blue:#1a73e8;--green:#188038;--red:#d93025;--fd:'Google Sans',system-ui,sans-serif;--ft:'Google Sans Text',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 var(--ft);color:var(--ink);background:#fff}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+header{padding:72px 0 40px}
+.tag{display:inline-block;font:500 13px var(--fd);color:var(--mute);border:1px solid var(--rule);border-radius:99px;padding:4px 12px}
+h1{font:500 clamp(40px,6vw,64px)/1.05 var(--fd);margin:20px 0 12px;letter-spacing:-.5px}
+h1 span{color:var(--blue)}
+.lede{font-size:20px;color:var(--mute);max-width:720px;margin:0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{font:500 15px var(--fd);text-decoration:none;padding:12px 22px;border-radius:99px;border:1px solid var(--rule);color:var(--ink)}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+video{width:100%;border-radius:16px;border:1px solid var(--rule);display:block;background:#000}
+section{padding:48px 0;border-top:1px solid var(--rule)}
+h2{font:500 28px/1.2 var(--fd);margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--panel);border-radius:16px;padding:22px;text-decoration:none;color:inherit;display:block;border:1px solid transparent}
+a.card:hover{border-color:var(--blue)}
+.card b{display:block;font:500 19px var(--fd);margin-bottom:6px}
+.card small{color:var(--mute);font-size:14px}
+.num{font:500 40px/1 var(--fd);display:block;margin-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.step{border:1px solid var(--rule);border-radius:14px;padding:16px}
+.step i{font:500 13px var(--fd);color:var(--blue);font-style:normal}
+.step b{display:block;font:500 17px var(--fd);margin:4px 0}
+.step p{margin:0;font-size:14px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:500 14px var(--fd);color:var(--mute)}
+footer{padding:32px 0 56px;color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media (max-width:860px){.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="tag">Working prototype · Gemini + BigQuery</span>
+  <h1>Introducing <span>TP2</span>, the Trade Promotion Protocol</h1>
+  <p class="lede">Agents that plan, agree, settle and learn from every trade promotion. The brand's agent and the retailer's agent work from one shared record; a person approves once.</p>
+  <div class="cta">
+    <a class="btn pri" href="demo.html">Open the interactive demo</a>
+    <a class="btn" href="slides.html">Read the slides</a>
+    <a class="btn" href="https://github.com/psinglap/tp2-trade-promotion-protocol">Code on GitHub</a>
+  </div>
+</header>
+
+<video src="media/tp2-launch.mp4" poster="media/tp2-launch-poster.jpg" controls playsinline preload="metadata"></video>
+
+<section>
+  <h2>Explore</h2>
+  <div class="cards">
+    <a class="card" href="slides.html"><b>Slides →</b><small>The CPG value chain, where trade spend is lost, which big brands are losing money on promotions, and why this can win.</small></a>
+    <a class="card" href="demo.html"><b>Interactive demo →</b><small>Replays a real live run at its real timing. Shows the brand's and retailer's screens, and under the hood the SQL, Gemini tool calls and protocol messages.</small></a>
+    <a class="card" href="https://github.com/psinglap/tp2-trade-promotion-protocol#how-it-was-tested"><b>Code and tests →</b><small>The agents, protocol and BigQuery record. Run it offline with no keys, or live with your own.</small></a>
+  </div>
+</section>
+
+<section>
+  <h2>One promotion, planned to measured</h2>
+  <div class="steps">
+    <div class="step"><i>1</i><b>Plan</b><p>The agent reads last year's results (−51%) and recommends $1 off in the 10 end-cap stores. The manager approves.</p></div>
+    <div class="step"><i>2</i><b>Agree</b><p>The two agents negotiate the display fee over TP2 and settle at $40k.</p></div>
+    <div class="step"><i>3</i><b>Run</b><p>Store scans from promoted and control stores land in BigQuery.</p></div>
+    <div class="step"><i>4</i><b>Settle</b><p>The brand agent checks all 60 claim lines in SQL and flags $90k of wrong ones.</p></div>
+    <div class="step"><i>5</i><b>Measure</b><p>Compared with control stores, ROI is +19.8%. The lesson is written back for the next plan.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Results from the recorded live run</h2>
+  <div class="cards">
+    <div class="card"><span class="num" style="color:var(--green)">−51% → +20%</span><small>ROI: last year's plan vs the agent's plan, measured against 20 control stores</small></div>
+    <div class="card"><span class="num" style="color:var(--red)">$90k</span><small>of wrong claim lines caught before payment: dates, products and stores outside the deal, and a duplicate</small></div>
+    <div class="card"><span class="num">1 click</span><small>The manager's only step. 11 Gemini calls, 9 BigQuery jobs and 7 protocol messages in about 83 seconds, for $0.</small></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it was tested</h2>
+  <table>
+    <tr><th>Test</th><th>What we did</th><th>Result</th></tr>
+    <tr><td>Offline end to end</td><td>In-memory record and scripted agents, with the same protocol rules and no keys</td><td>All 5 steps pass; every planted bad claim line is flagged</td></tr>
+    <tr><td>Live, command line</td><td>Real Gemini 2.5 Flash agents and a real BigQuery dataset</td><td>About 83 s end to end; saved as the replay run</td></tr>
+    <tr><td>Live, in the browser</td><td>Playwright types the request, clicks Approve and records the whole run in real time</td><td>Same numbers; the launch film is cut from this run</td></tr>
+    <tr><td>Claim checks</td><td>Planted wrong dates, products, stores and a duplicate in the retailer's claim</td><td>All caught: $90,285 across 29 lines</td></tr>
+    <tr><td>Guardrails</td><td>Budget, discount, dates and fee limits enforced by the protocol, whatever the model proposes</td><td>Fee settled inside limits ($40k)</td></tr>
+  </table>
+</section>
+
+<footer>
+  Concept prototype, not a Google product. Northfield Foods, Harbor Market and all data are fictional. Company logos in the slides belong to their owners.
+</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TP2 · Trade Promotion Protocol (concept)</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;600;700&family=Google+Sans+Text:wght@400;500&family=Google+Sans+Mono&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--panel:#f8fafd;--panel2:#f0f4f9;--ink:#1f1f1f;--mute:#5e5e5e;--rule:#e1e3e1;
+--blue:#0b57d0;--bluec:#d3e3fd;--green:#146c2e;--greenc:#e6f4ea;--red:#b3261e;--redc:#fce8e6;
+--proto:#188038;--brand:#b45309;--ret:#c5221f;
+--fd:"Google Sans",Roboto,system-ui,sans-serif;--ft:"Google Sans Text","Google Sans",Roboto,system-ui,sans-serif;--fm:"Google Sans Mono","Roboto Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:#eef1f6;color:var(--ink);font:14px/1.4 var(--ft);display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+@keyframes bl{0%,100%{opacity:.25}50%{opacity:1}}
+.logo-a{display:inline-block;flex:none}
+
+.top{display:flex;align-items:center;gap:12px;padding:9px 20px 5px}
+.top h1{font:600 19px/1.2 var(--fd);margin:0;display:flex;align-items:center;gap:8px}
+.top h1 small{font:400 13px/1 var(--ft);color:var(--mute)}
+.tag{font:500 11.5px/1 var(--fd);color:var(--blue);background:var(--bluec);padding:5px 10px;border-radius:99px}
+.tag.live{color:#fff;background:var(--red)}
+.top .sp{flex:1}
+.steps{display:flex;gap:4px}
+.steps span{font:500 12.5px/1 var(--fd);padding:7px 11px;border-radius:99px;background:var(--bg);color:var(--mute);border:1px solid var(--rule)}
+.steps span.on{background:var(--blue);color:#fff;border-color:var(--blue)}.steps span.done{background:var(--greenc);color:var(--green);border-color:#a8dab5}
+.cal{font:500 13px/1 var(--fd);padding:7px 11px;border-radius:8px;background:var(--bg);border:1px solid var(--rule)}
+.cal.ff{background:#fde293}
+.clk{font:500 13px/1 ui-monospace,Menlo,monospace;color:var(--mute)}
+button{font:500 13px/1 var(--fd);border-radius:99px;padding:8px 14px;cursor:pointer;border:1px solid var(--rule);background:var(--bg);color:var(--blue)}
+button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+button:disabled{opacity:.45;cursor:default}
+
+.stage{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,56fr) minmax(0,44fr);gap:14px;padding:4px 20px 8px}
+.lane{display:flex;flex-direction:column;min-height:0;gap:10px}
+.lane-l{font:600 11.5px/1 var(--fd);letter-spacing:.07em;text-transform:uppercase;color:var(--mute);margin:0 4px -2px}
+.lane-l span{text-transform:none;letter-spacing:0;font-weight:400}
+
+.co{flex:1;min-height:0;border-radius:14px;background:var(--bg);border:2px solid var(--rule);display:flex;flex-direction:column;overflow:hidden;transition:all .3s;opacity:.5;position:relative}
+.co.act{opacity:1;border-color:var(--c);box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 18%,transparent)}
+.co.rx{opacity:.85}
+.co .now{display:none;position:absolute;top:10px;right:12px;font:600 11px/1 var(--fd);color:#fff;background:var(--c);padding:5px 9px;border-radius:99px}
+.co.act .now{display:block}
+.appbar{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--rule)}
+.logo{width:28px;height:28px;border-radius:7px;color:#fff;display:grid;place-items:center;font:700 12px/1 var(--fd);flex:none}
+.appbar b{font:500 15px/1 var(--fd)}.appbar small{color:var(--mute);font-size:12px}
+.screen{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.main{padding:10px 13px;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:hidden}
+.main .h b{font:500 14.5px/1.2 var(--fd)}
+.st{font:500 12px/1 var(--fd);padding:5px 10px;border-radius:99px;background:var(--panel2);color:var(--mute);white-space:nowrap;align-self:flex-start}
+.st.live{background:#fef0c7;color:#8a5300}.st.ok{background:var(--greenc);color:var(--green)}.st.bad{background:var(--redc);color:var(--red)}.st.blue{background:var(--bluec);color:var(--blue)}
+.fields{display:grid;grid-template-columns:1fr;gap:5px}
+.f{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--panel);border-radius:9px;padding:6px 10px;transition:background .4s}
+.f small{color:var(--mute);font-size:12px;line-height:1.25}.f b{font:600 17px/1.2 var(--fd);white-space:nowrap}
+.f.flash{background:#fff3c4}.f b.neg{color:var(--red)}.f b.pos{color:var(--green)}
+.side{border-left:1px solid var(--rule);display:flex;flex-direction:column;min-height:0;background:#fbfcfe}
+.side-h{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--rule);font:500 13px/1.1 var(--fd)}
+.side-h .pill{margin-left:auto;font:500 10.5px/1 var(--fd);color:var(--proto);background:var(--greenc);padding:3px 7px;border-radius:99px}
+.chat{flex:1;min-height:0;overflow:auto;padding:8px 10px}
+.m{margin-bottom:7px;animation:in .3s ease}
+.m .bub{padding:7px 10px;border-radius:11px;background:var(--panel2);font-size:12.8px;line-height:1.38}
+.m.user .bub{background:var(--bluec);margin-left:26px;border-top-right-radius:3px}
+.m.agent .bub{margin-right:8px;border-top-left-radius:3px}
+.m.in .bub{background:#fff;border:1.5px dashed #a8dab5}
+.m.good .bub{background:var(--greenc)}
+.m .lbl{font:500 10.5px/1 var(--fd);color:var(--mute);margin:0 0 3px 2px}.m.user .lbl{text-align:right}
+.m button{margin-top:7px;padding:7px 12px;font-size:12.5px}
+.cmp{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;background:#fff;border-radius:8px;overflow:hidden}
+.cmp td{padding:5px 7px;border-bottom:1px solid var(--rule)}.cmp td.n{text-align:right;font:600 13px/1 var(--fd);white-space:nowrap}
+.cmp tr.rec td{background:#f3faf5}
+.ask{display:flex;gap:6px;margin:7px;align-items:center}
+.ask input{flex:1;min-width:0;border:1px solid var(--rule);border-radius:99px;padding:8px 12px;font:13px var(--ft);outline:none}
+.ask input:focus{border-color:var(--blue)}
+.typing{display:inline-flex;gap:3px}.typing i{width:5px;height:5px;border-radius:50%;background:#9aa0a6;animation:bl 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+
+.bk{flex:1;min-height:0;border-radius:14px;background:var(--bg);border:1px solid var(--rule);display:flex;flex-direction:column;overflow:hidden}
+.loop{margin:16px 12px 8px;border:2px solid var(--proto);border-radius:14px;background:#f3faf5;padding:20px 12px 10px;position:relative}
+.loop .lt{position:absolute;top:-12px;left:12px;background:var(--proto);color:#fff;font:600 11.5px/1 var(--fd);padding:4px 10px 4px 5px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.ag{display:grid;grid-template-columns:1fr 22px 1.1fr 22px 1fr;align-items:center}
+.nd{border:2px solid var(--rule);background:var(--bg);border-radius:10px;padding:7px;font-size:11.5px;color:var(--mute);line-height:1.25;transition:all .25s;text-align:center}
+.nd b{display:block;font:500 13px/1.2 var(--fd);color:var(--ink)}
+.nd.on{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 22%,transparent);transform:scale(1.04)}
+.eg{height:3px;background:#c4e3cc;position:relative}
+.eg.on{background:var(--proto)}.eg.on::after{content:"";position:absolute;top:-3px;width:9px;height:9px;border-radius:50%;background:var(--proto);animation:flow .7s linear infinite}
+@keyframes flow{from{left:0}to{left:calc(100% - 9px)}}
+.vl{display:grid;grid-template-columns:1fr 22px 1.1fr 22px 1fr;height:9px}
+.vl i{width:3px;background:#c4e3cc;justify-self:center}.vl i.on{background:#1a73e8}
+.gcp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 12px 6px;padding:6px 10px;border-radius:10px;background:#f1f6fe;border:1px solid #c9dcfb;font-size:11.5px;color:#174ea6}
+.gcp b{font:600 12px/1 var(--fd);color:#0b57d0;margin-right:2px}
+.gcp > span{background:#fff;border:1px solid #d3e3fd;border-radius:99px;padding:3px 8px;color:#1f1f1f}
+.gcp .live{color:#137333;border-color:#a8dab5}
+.gcp code,.meta2 code{font:10.5px var(--fm);background:var(--panel2);padding:1px 4px;border-radius:4px;color:var(--ink)}
+.log{flex:1;min-height:0;overflow:auto;padding:4px 12px 8px}
+.ln{background:var(--panel);border-radius:8px;margin-bottom:4px;animation:in .3s ease;font-size:12.5px;cursor:pointer}
+.ln .row{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 8px}
+.ln.open{background:#fff;outline:2px solid var(--bluec);cursor:default}
+.ln .det{display:none;padding:0 8px 8px 90px}.ln.open .det{display:block}
+.ln.ph{background:none;font:600 11px/1 var(--fd);color:var(--blue);letter-spacing:.05em;text-transform:uppercase;padding:8px 2px 2px;cursor:default}
+.badge{font:600 10.5px/1 var(--fd);padding:4px 0;border-radius:5px;color:#fff;text-align:center}
+.b-gem{background:linear-gradient(90deg,#4285f4,#9b72cb)}.b-bq{background:#1a73e8}.b-a2a{background:var(--proto)}.b-user{background:#5f6368}
+.ln .t{min-width:0}.ln .t b{font-weight:500}
+.ln .ms{color:var(--mute);font-size:11.5px;white-space:nowrap}
+pre{margin:3px 0;font:10.5px/1.4 var(--fm);background:#f6f8fc;border-radius:6px;padding:6px 8px;overflow:hidden;max-height:122px;white-space:pre}
+pre .kw{color:#1a56c4;font-weight:600}pre .str{color:#137333}pre .prm{color:#a142f4}pre .k{color:#8a5300}
+.mini{width:100%;border-collapse:collapse;font-size:11px;margin:3px 0}.mini td,.mini th{padding:2px 6px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}.mini th{color:var(--mute);font-weight:500}
+.meta2{font-size:11px;color:var(--mute);margin-top:3px}
+.counters{display:flex;gap:16px;padding:7px 12px;border-top:1px solid var(--rule);color:var(--mute);font-size:12px}
+.counters b{color:var(--ink);font:600 14px/1 var(--fd);margin-right:3px}
+
+.cap{margin:0 20px 6px;border-radius:12px;background:#1f1f1f;color:#fff;padding:10px 18px;font:500 19px/1.3 var(--fd);display:flex;gap:14px;align-items:center;min-height:48px}
+.cap .n{font:600 12px/1 var(--fd);background:#fff;color:#1f1f1f;border-radius:99px;padding:5px 9px;white-space:nowrap}
+.cap .tx{animation:in .35s ease}
+.foot{padding:0 20px 7px;font-size:11px;color:var(--mute)}
+
+/* ---------- film scenes ---------- */
+#launch{position:fixed;inset:0;z-index:50;background:#fff;display:none;align-items:center;justify-content:center}
+#launch.on{display:flex}
+.sc{display:none;width:100%;height:100%;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column}
+.sc.on{display:flex}
+.big{font:500 56px/1.15 var(--fd);letter-spacing:-.01em;text-align:center;max-width:1100px;opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+.big.show{opacity:1;transform:none}
+.big.out{opacity:0;transform:translateY(-10px)}
+.name{display:flex;align-items:center;gap:34px}
+.name svg{width:150px;height:150px}
+.name h2{font:600 150px/1 var(--fd);margin:0;letter-spacing:-.03em}
+.name p{font:400 34px/1.2 var(--fd);color:#444;margin:10px 0 0}
+.rings .r1{transform:translateX(-60px);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}.rings .r2{transform:translateX(60px);transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.rings.join .r1,.rings.join .r2{transform:none}
+.rings .dot{opacity:0;transition:opacity .4s .9s}.rings.join .dot{opacity:1}
+.tagl{font:400 26px/1.3 var(--fd);color:#5e5e5e;margin-top:40px}
+.mkt{width:860px;background:#fff;border:1px solid #dadce0;border-radius:18px;box-shadow:0 12px 40px rgba(60,64,67,.18);overflow:hidden;transform:scale(.96);opacity:0;transition:all .7s cubic-bezier(.2,.7,.2,1)}
+.mkt.show{transform:none;opacity:1}
+.mkt-top{padding:14px 22px;border-bottom:1px solid #e8eaed;font:400 15px/1 var(--ft);color:#5f6368}
+.mkt-main{display:flex;gap:22px;align-items:center;padding:26px 28px}
+.mkt-main svg{width:76px;height:76px}
+.mkt-main b{display:block;font:500 28px/1.2 var(--fd)}
+.mkt-main span{font:400 17px/1.3 var(--ft);color:#5f6368}
+.en{margin-left:auto;font:500 18px/1 var(--fd);background:#0b57d0;color:#fff;border-radius:99px;padding:14px 26px;transition:all .3s;position:relative}
+.en.done{background:#e6f4ea;color:#146c2e}
+.mrow{display:flex;align-items:center;gap:14px;padding:14px 28px;border-top:1px solid #f1f3f4;font:400 19px/1.3 var(--fd);opacity:0;transform:translateX(-10px);transition:all .5s}
+.mrow.show{opacity:1;transform:none}
+.mrow i{width:28px;height:28px;border-radius:50%;background:#188038;color:#fff;display:grid;place-items:center;font:700 15px/1 var(--fd);font-style:normal}
+.mrow small{color:#5f6368;font-size:16px;margin-left:auto}
+.cursor{position:absolute;width:30px;height:30px;z-index:60;transition:all .9s cubic-bezier(.4,0,.2,1);pointer-events:none}
+.duo{display:flex;align-items:center;gap:26px;margin-top:28px;font:500 22px/1 var(--fd);opacity:0;transition:opacity .6s}.duo.show{opacity:1}
+.duo .logo{width:46px;height:46px;font-size:17px;border-radius:12px}
+.duo .ln2{width:120px;height:3px;background:#188038;border-radius:2px}
+.num{display:flex;align-items:baseline;gap:30px}
+.num .was{font:600 110px/1 var(--fd);color:#c5221f;position:relative;opacity:.9}
+.num .was::after{content:"";position:absolute;left:-4px;right:-4px;top:52%;height:7px;background:#c5221f;transform:scaleX(0);transform-origin:left;transition:transform .5s .8s}
+.num.strike .was::after{transform:scaleX(1)}
+.num .arrow{font:300 80px/1 var(--fd);color:#9aa0a6}
+.num .now{font:700 150px/1 var(--fd);color:#188038;opacity:0;transform:scale(.9);transition:all .6s 1.2s cubic-bezier(.2,.7,.2,1)}
+.num.strike .now{opacity:1;transform:none}
+.cap2{font:400 28px/1.3 var(--fd);color:#444;margin-top:26px;text-align:center}
+.arch{display:flex;align-items:center;gap:0}
+.ab{width:270px;height:200px;border-radius:24px;background:#fff;border:2px solid #e8eaed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:500 26px/1.2 var(--fd);opacity:0;transform:translateY(16px);transition:all .6s cubic-bezier(.2,.7,.2,1);text-align:center}
+.ab.show{opacity:1;transform:none}
+.ab small{font:400 17px/1.3 var(--ft);color:#5f6368}
+.ab .ic{width:58px;height:58px;border-radius:16px}
+.al{width:70px;height:4px;background:#dadce0;position:relative;overflow:hidden}.al::after{content:"";position:absolute;inset:0;background:#188038;transform:scaleX(0);transform-origin:left;transition:transform .6s .3s}.al.show::after{transform:scaleX(1)}
+.endc{display:flex;flex-direction:column;align-items:center}
+.endc .fine{position:absolute;bottom:40px;font:400 15px/1.3 var(--ft);color:#80868b;text-align:center}
+.skip{position:absolute;bottom:22px;right:28px}
+/* film mode: product only, camera moves, short supers */
+body.film .cap,body.film .foot,body.film .lane-l,body.film #clk,body.film #replay,body.film #modetag{display:none}
+body.film .stage{transform-origin:0 0;transition:transform 1.15s cubic-bezier(.4,0,.2,1);padding-bottom:14px}
+#super{position:fixed;left:50%;bottom:34px;transform:translate(-50%,12px);z-index:40;font:500 34px/1.2 var(--fd);color:#1f1f1f;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);padding:16px 34px;border-radius:99px;box-shadow:0 10px 34px rgba(60,64,67,.22);opacity:0;transition:opacity .45s,transform .6s cubic-bezier(.2,.7,.2,1);white-space:nowrap;pointer-events:none}
+#super.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.stage{grid-template-columns:1fr}body{height:auto}.co{min-height:300px}.bk{min-height:500px}.what,.res,.tri,.cons{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="accord" viewBox="0 0 48 48"><circle cx="17" cy="24" r="12" fill="none" stroke="#1a73e8" stroke-width="6"/><circle cx="31" cy="24" r="12" fill="none" stroke="#188038" stroke-width="6"/><path d="M24 14.3a12 12 0 0 1 0 19.4" fill="none" stroke="#1a73e8" stroke-width="6"/><circle cx="24" cy="24" r="3.6" fill="#fbbc04"/></symbol>
+</defs></svg>
+
+<!-- ============ LAUNCH SCENES (concept) ============ -->
+<div id="launch">
+  <div class="sc" id="sc1"><div class="big" id="t1">Brands and retailers run thousands of promotions a year.</div><div class="big" id="t2" style="position:absolute">Most never learn which ones paid back.</div></div>
+  <div class="sc" id="sc2">
+    <div class="name"><svg class="rings" id="rings" viewBox="0 0 48 48"><circle class="r1" cx="17" cy="24" r="12" fill="none" stroke="#1a73e8" stroke-width="6"/><circle class="r2" cx="31" cy="24" r="12" fill="none" stroke="#188038" stroke-width="6"/><circle class="dot" cx="24" cy="24" r="3.6" fill="#fbbc04"/></svg><div><h2>TP2</h2><p>Trade Promotion Protocol</p></div></div>
+    <div class="big tagl" id="t3">Agents that plan, agree, settle and learn.</div>
+  </div>
+  <div class="sc" id="sc3">
+    <div class="mkt" id="mkt">
+      <div class="mkt-top">Google Cloud &nbsp;›&nbsp; Marketplace</div>
+      <div class="mkt-main"><svg viewBox="0 0 48 48"><use href="#accord"/></svg><div><b>Trade Promotion Protocol (TP2)</b><span>Agents for brands and retailers · Gemini · BigQuery</span></div><span class="en" id="enbtn">Enable</span></div>
+      <div class="mrow" data-i="0"><i>✓</i>Connect BigQuery <small>sales · past promotions</small></div>
+      <div class="mrow" data-i="1"><i>✓</i>Create your agent <small>Gemini · your guardrails</small></div>
+      <div class="mrow" data-i="2"><i>✓</i>Add to your tools <small>SAP · Salesforce · supplier portals</small></div>
+    </div>
+    <div class="duo" id="duo"><span class="logo" style="background:var(--brand)">NF</span>Northfield Foods<span class="ln2"></span><span class="logo" style="background:var(--ret)">HM</span>Harbor Market</div>
+    <svg class="cursor" id="cursor" viewBox="0 0 24 24" style="left:70%;top:80%"><path d="M4 2l16 9-7 2-3 7z" fill="#1f1f1f" stroke="#fff" stroke-width="1.5"/></svg>
+  </div>
+  <div class="sc" id="sc4"><div class="num" id="num"><span class="was" id="o-was">−51%</span><span class="arrow">→</span><span class="now" id="o-now">+20%</span></div><div class="cap2" id="o-cap">ROI, measured against control stores.</div></div>
+  <div class="sc" id="sc5"><div class="num" style="gap:0"><span class="now" id="o-caught" style="color:#1f1f1f;opacity:1;transform:none">$90k</span></div><div class="cap2">of wrong claims caught before payment.</div></div>
+  <div class="sc" id="sc6">
+    <div class="arch">
+      <div class="ab" data-i="0"><span class="ic" style="background:conic-gradient(from 200deg,#4285f4,#9b72cb,#d96570,#4285f4)"></span>Gemini<small>an agent for each company</small></div>
+      <span class="al" data-i="0"></span>
+      <div class="ab" data-i="1"><svg class="ic" viewBox="0 0 48 48"><use href="#accord"/></svg>TP2<small>on Agent2Agent (A2A)</small></div>
+      <span class="al" data-i="1"></span>
+      <div class="ab" data-i="2"><span class="ic" style="background:#1a73e8;display:grid;place-items:center;color:#fff;font:700 24px var(--fd)">BQ</span>BigQuery<small>one shared record</small></div>
+    </div>
+    <div class="cap2" id="o-built">Built on Gemini and Google Cloud.</div>
+  </div>
+  <div class="sc" id="sc7"><div class="endc"><div class="name"><svg viewBox="0 0 48 48"><use href="#accord"/></svg><div><h2>TP2</h2><p>Trade Promotion Protocol</p></div></div></div><div class="endc"><p class="fine">Concept for discussion · not a Google product<br>Recorded from a live prototype on Gemini and BigQuery · sample data, fictional companies</p></div></div>
+  <button class="skip" id="skip">Skip ›</button>
+</div>
+<div id="super"></div>
+
+<!-- ============ LIVE DEMO ============ -->
+<div class="top">
+  <h1><svg width="24" height="24"><use href="#accord"/></svg>TP2 <small>Trade Promotion Protocol</small></h1>
+  <span class="tag" id="modetag">Concept prototype</span>
+  <span class="sp"></span>
+  <span class="steps" id="steps"><span>1 Plan</span><span>2 Agree</span><span>3 Run</span><span>4 Settle</span><span>5 Measure + learn</span></span>
+  <span class="cal" id="cal">📅 <span id="today">Oct 19, 2026</span></span>
+  <span class="clk" id="clk">00:00</span>
+  <button id="replay">Replay</button>
+</div>
+
+<div class="stage">
+  <div class="lane">
+    <div class="lane-l">Front stage <span>· TP2 inside the tools each company already uses</span></div>
+    <div class="co" id="co-b" style="--c:var(--brand)">
+      <span class="now">● working now</span>
+      <div class="appbar"><span class="logo" style="background:var(--brand)">NF</span><b>Northfield Foods</b><small>trade-promotion system (e.g. SAP / Salesforce TPM)</small></div>
+      <div class="screen">
+        <div class="main">
+          <div class="h"><b>Oat cereals · Harbor Market · Nov 2–15</b></div>
+          <span class="st" id="b-st">No promotion yet</span>
+          <div class="fields">
+            <div class="f" id="f-asked"><small>As asked: $2 off, 20 stores<br>(last year's result)</small><b>—</b></div>
+            <div class="f" id="f-plan"><small>Agent's plan: $1 off, 10 end-cap stores</small><b>—</b></div>
+            <div class="f" id="f-paid"><small>Paid to retailer</small><b>—</b></div>
+            <div class="f" id="f-roi"><small>Measured ROI</small><b>—</b></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="side-h"><svg width="18" height="18"><use href="#accord"/></svg>TP2 agent · Gemini<span class="pill">TP2</span></div>
+          <div class="chat" id="b-chat"></div>
+          <form class="ask" id="ask"><input id="ask-in" placeholder="Ask your TP2 agent…" autocomplete="off"><button class="primary" id="ask-go">Send</button></form>
+        </div>
+      </div>
+    </div>
+    <div class="co" id="co-r" style="--c:var(--ret)">
+      <span class="now">● working now</span>
+      <div class="appbar"><span class="logo" style="background:var(--ret)">HM</span><b>Harbor Market</b><small>supplier-funding portal · pricing pushes deals to checkouts</small></div>
+      <div class="screen">
+        <div class="main">
+          <div class="h"><b>Northfield Foods · oat cereals</b></div>
+          <span class="st" id="r-st">No proposals</span>
+          <div class="fields">
+            <div class="f" id="g-fee"><small>End-cap display fee</small><b>—</b></div>
+            <div class="f" id="g-price"><small>Price at checkout</small><b>$5.49</b></div>
+            <div class="f" id="g-claim"><small>Claimed → paid</small><b>—</b></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="side-h"><svg width="18" height="18"><use href="#accord"/></svg>TP2 agent · Gemini<span class="pill">TP2</span></div>
+          <div class="chat" id="r-chat"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lane">
+    <div class="lane-l">Back stage <span>· under the hood, live · newest step opens; click any step for detail</span></div>
+    <div class="bk">
+      <div class="loop">
+        <span class="lt"><svg width="16" height="16" style="background:#fff;border-radius:50%"><use href="#accord"/></svg>TP2 · Trade Promotion Protocol · what Google builds</span>
+        <div class="ag">
+          <div class="nd" id="n-brand" style="--c:var(--brand)"><b>Brand agent</b>Gemini</div>
+          <div class="eg" id="e-b"></div>
+          <div class="nd" id="n-proto" style="--c:var(--proto)"><b>TP2 protocol</b>on Agent2Agent (A2A)</div>
+          <div class="eg" id="e-r"></div>
+          <div class="nd" id="n-ret" style="--c:var(--ret)"><b>Retailer agent</b>Gemini, or any agent</div>
+        </div>
+        <div class="vl"><i id="v-b"></i><span></span><i id="v-p"></i><span></span><i id="v-r"></i></div>
+        <div class="nd" id="n-bq" style="--c:#1a73e8"><b>Shared record · BigQuery</b>sales · past results · deals · claims · messages</div>
+      </div>
+      <div class="gcp"><b>Running on Google Cloud</b><span>BigQuery · dataset <code>tp2</code> · US</span><span>Gemini API · <span id="gcp-model">gemini-2.5-flash</span></span><span class="live" id="gcp-job">last job: —</span></div>
+      <div class="log" id="log"></div>
+      <div class="counters"><span><b id="c-gem">0</b>Gemini calls</span><span><b id="c-bq">0</b>BigQuery jobs</span><span><b id="c-a2a">0</b>protocol messages</span></div>
+    </div>
+  </div>
+</div>
+<div class="cap" id="cap"><span class="n" id="cap-n">Live</span><span class="tx" id="cap-t">Northfield's trade manager opens TP2 in their promotion system.</span></div>
+<div class="foot">Concept for discussion, not a Google product · sample data · Northfield Foods and Harbor Market are fictional · company screens and setup are mock-ups; the agents, protocol messages and BigQuery record run for real.</div>
+
+<script>window.STATIC=1;window.RECORDED={"run_id":"run-20261209021741-7f70","mode":"live","model":"gemini-2.5-flash","brand":"Northfield Foods","retailer":"Harbor Market","request":"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back.","deal":{"run_id":"run-20261209021741-7f70","deal_id":"DEAL-20261209","brand":"Northfield Foods","retailer":"Harbor Market","skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":40000,"proof_required":"store-level sales scans","agreed_at":"2026-12-09T02:18:25.081Z"},"asked":{"plan":"$2 off · all 20 stores","roi_pct":-51.4,"cost":1216036},"forecast":{"roi_pct":14.3,"cost":407008,"lift_pct":100,"gemini_lift_estimate":117.4},"last_year_roi_pct":-51.4,"claim":{"total":515876,"lines":60},"settlement":{"approved_total":425591,"flagged_total":90285,"flagged_groups":[{"reason":"Dates fall outside the agreed promotion window","lines":12,"amount":16480},{"reason":"Product is not in the agreed deal","lines":10,"amount":21260},{"reason":"Store is not in the agreed deal","lines":6,"amount":37412},{"reason":"Duplicate of another claim line","lines":1,"amount":15133}]},"roi":{"promoted_units":385591,"units_expected_without_promotion":181675,"incremental_units":203916,"lift_pct":112.2,"incremental_margin":509790,"cost":425591,"roi_pct":19.8,"subsidised_share_pct":47.1},"verdict":"The promotion paid back with a 19.8% ROI, outperforming our 14.3% forecast. This is a dramatic improvement over last year's disastrous -51.4% return. Targeted mechanics proved far more profitable than blanket discounting.","learning":"Targeted end-caps and feature ads outperform blanket discounts by driving higher volume without eroding margin.","usage":{"gemini_calls":11,"gemini_tokens":5964,"bigquery_queries":5,"bigquery_bytes":887596,"bigquery_loads":4,"rows_loaded":69,"sales_rows":11680,"protocol_messages":7},"duration_ms":82524,"events":[{"ts":"2026-12-09T02:17:45.342Z","t_ms":3353,"kind":"phase","step":"plan","title":"Plan","detail":"The manager asks; the brand agent reads the shared record and recommends a better plan"},{"ts":"2026-12-09T02:17:45.343Z","t_ms":3354,"kind":"chat","from":"user","text":"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back."},{"ts":"2026-12-09T02:17:46.201Z","t_ms":4212,"kind":"gemini","agent":"brand","purpose":"Decide what data is needed to plan","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Your manager asked: \"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back.\"\nPromotion window: 2026-11-02 to 2026-11-15. Before proposing anything, get the sales baseline you need.","tools":["get_sales_baseline"],"call":{"name":"get_sales_baseline","args":{"skus":["NF-101","NF-102","NF-103"],"weeks":4}},"tokens":480,"ms":858},{"ts":"2026-12-09T02:17:47.306Z","t_ms":5317,"kind":"bigquery","op":"query","agent":"brand","label":"Sales baseline for the planned products, last 8 weeks","sql":"SELECT sku,\n       ROUND(AVG(units), 1) AS avg_daily_units_per_store,\n       COUNT(DISTINCT store) AS stores\nFROM `tp2.sales_daily`\nWHERE store_group = 'candidate' AND sku IN UNNEST(@skus)\n  AND date BETWEEN @from AND @to\nGROUP BY sku ORDER BY sku","params":{"skus":["NF-101","NF-102","NF-103"],"from":"2026-09-07","to":"2026-11-01"},"row_count":3,"rows_preview":[{"sku":"NF-101","avg_daily_units_per_store":443.6,"stores":20},{"sku":"NF-102","avg_daily_units_per_store":442.2,"stores":20},{"sku":"NF-103","avg_daily_units_per_store":442.8,"stores":20}],"bytes":0,"job_id":"c50d8cc8-8300-4acc-8d76-b41e8254c781","location":"US","ms":1105},{"ts":"2026-12-09T02:17:52.584Z","t_ms":10595,"kind":"gemini","agent":"brand","purpose":"Decide to check past results before drafting","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Your manager asked: \"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back.\"\nBaseline from BigQuery (units per store per day): [{\"sku\":\"NF-101\",\"avg_daily_units_per_store\":443.6,\"stores\":20},{\"sku\":\"NF-102\",\"avg_daily_units_per_store\":442.2,\"stores\":20},{\"sku\":\"NF-103\",\"avg_daily_units_per_store\":442.8,\"stores\":20}]. A similar $2-off promotion ran at this retailer last November. Before drafting, check what it actually returned.","tools":["review_past_promotions"],"call":{"name":"review_past_promotions","args":{"promo_id":"harbor_market_nov_nov2_15_2_off","question":"What were the volume lift, cost, and net profit of the $2-off promotion running Nov 2 to 15 last year across the 20 Harbor Market stores for NF-101, NF-102, and NF-103?"}},"tokens":620,"ms":5278},{"ts":"2026-12-09T02:17:53.489Z","t_ms":11500,"kind":"bigquery","op":"query","agent":"brand","label":"Last year's promotion at Harbor Market, by store","sql":"SELECT had_end_cap,\n       COUNT(*) AS stores,\n       ROUND(AVG(lift_pct), 1) AS avg_lift_pct,\n       ROUND(SUM(trade_spend)) AS trade_spend,\n       ROUND(SUM(incremental_margin)) AS incremental_margin,\n       ROUND(100 * (SUM(incremental_margin) - SUM(trade_spend)) / SUM(trade_spend), 1) AS roi_pct,\n       ARRAY_TO_STRING(ARRAY_AGG(store ORDER BY store), ',') AS store_list\nFROM `tp2.past_promotions`\nWHERE promo_id = @promo\nGROUP BY had_end_cap ORDER BY had_end_cap DESC","params":{"promo":"NF-HM-2025-11"},"row_count":2,"rows_preview":[{"had_end_cap":true,"stores":10,"avg_lift_pct":117.4,"trade_spend":791814,"incremental_margin":534371,"roi_pct":-32.5,"store_list":"HM-002,HM-003,HM-005,HM-007,HM-008,HM-011,HM-013,HM-014,HM-017,HM-019"},{"had_end_cap":false,"stores":10,"avg_lift_pct":11.7,"trade_spend":424222,"incremental_margin":56054,"roi_pct":-86.8,"store_list":"HM-001,HM-004,HM-006,HM-009,HM-010,HM-012,HM-015,HM-016,HM-018,HM-020"}],"bytes":0,"job_id":"91c5e640-46ae-4184-8e3a-69b707b2e997","location":"US","ms":905},{"ts":"2026-12-09T02:17:59.560Z","t_ms":17571,"kind":"gemini","agent":"brand","purpose":"Draft a better plan from the data","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Your manager asked: \"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back.\"\nBaseline (units per store per day): [{\"sku\":\"NF-101\",\"avg_daily_units_per_store\":443.6,\"stores\":20},{\"sku\":\"NF-102\",\"avg_daily_units_per_store\":442.2,\"stores\":20},{\"sku\":\"NF-103\",\"avg_daily_units_per_store\":442.8,\"stores\":20}].\nLast year's $2-off promotion at Harbor Market, from BigQuery: [{\"had_end_cap\":true,\"stores\":10,\"avg_lift_pct\":117.4,\"trade_spend\":791814,\"incremental_margin\":534371,\"roi_pct\":-32.5,\"store_list\":\"HM-002,HM-003,HM-005,HM-007,HM-008,HM-011,HM-013,HM-014,HM-017,HM-019\"},{\"had_end_cap\":false,\"stores\":10,\"avg_lift_pct\":11.7,\"trade_spend\":424222,\"incremental_margin\":56054,\"roi_pct\":-86.8,\"store_list\":\"HM-001,HM-004,HM-006,HM-009,HM-010,HM-012,HM-015,HM-016,HM-018,HM-020\"}].\nDraft the plan you recommend instead: same products and dates, $1.00 off per unit, only in the 10 stores with end-cap display, proof = store-level scans. Estimate the lift in those stores at $1 off with an end-cap (last year end-cap stores lifted about 117.4% at $2 off; most of that came from the display). Write two short sentences for your manager: what last year's plan returned and why, and what you recommend instead.","tools":["draft_deal"],"call":{"name":"draft_deal","args":{"expected_lift_pct":117.4,"discount_per_unit":1,"summary_for_manager":"Last year's broad $2-off promotion lost money (-32.5% to -86.8% ROI) because the steep discount and non-display stores failed to cover trade spend. I recommend a $1-off promotion limited to the 10 end-cap stores to protect margins and ensure profitability.","store_selection":"HM-002, HM-003, HM-005, HM-007, HM-008, HM-011, HM-013, HM-014, HM-017, HM-019 (10 stores with end-cap display)"}},"tokens":1108,"ms":6071},{"ts":"2026-12-09T02:17:59.560Z","t_ms":17571,"kind":"chat","from":"agent","text":"Last year's broad $2-off promotion lost money (-32.5% to -86.8% ROI) because the steep discount and non-display stores failed to cover trade spend. I recommend a $1-off promotion limited to the 10 end-cap stores to protect margins and ensure profitability.","card":{"type":"deal-draft","terms":{"skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":0,"proof_required":"store-level sales scans"},"expected_lift_pct":100,"forecast":{"roi_pct":14.3,"cost":407008,"lift_pct":100,"gemini_lift_estimate":117.4},"asked":{"plan":"$2 off · all 20 stores","roi_pct":-51.4,"cost":1216036},"history":[{"had_end_cap":true,"stores":10,"avg_lift_pct":117.4,"trade_spend":791814,"incremental_margin":534371,"roi_pct":-32.5,"store_list":"HM-002,HM-003,HM-005,HM-007,HM-008,HM-011,HM-013,HM-014,HM-017,HM-019"},{"had_end_cap":false,"stores":10,"avg_lift_pct":11.7,"trade_spend":424222,"incremental_margin":56054,"roi_pct":-86.8,"store_list":"HM-001,HM-004,HM-006,HM-009,HM-010,HM-012,HM-015,HM-016,HM-018,HM-020"}],"baseline":[{"sku":"NF-101","avg_daily_units_per_store":443.6,"stores":20},{"sku":"NF-102","avg_daily_units_per_store":442.2,"stores":20},{"sku":"NF-103","avg_daily_units_per_store":442.8,"stores":20}]}},{"ts":"2026-12-09T02:18:04.090Z","t_ms":22101,"kind":"chat","from":"user","text":"Approved. Go with your plan."},{"ts":"2026-12-09T02:18:04.090Z","t_ms":22102,"kind":"user","action":"approved","terms":{"skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":0,"proof_required":"store-level sales scans"}},{"ts":"2026-12-09T02:18:04.091Z","t_ms":22102,"kind":"phase","step":"agree","title":"Agree","detail":"Brand and retailer agents negotiate over TP2"},{"ts":"2026-12-09T02:18:04.091Z","t_ms":22102,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:04.091Z","from":"agent://northfield-foods/trade-promotion","to":"agent://harbor-market/supplier-funding","type":"deal.propose","payload":{"skus":["NF-101","NF-102","NF-103"],"stores":"10 end-cap stores","start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":0,"proof_required":"store-level sales scans","note":"Proposing $1 off NF-101, NF-102, NF-103 in your 10 end-cap stores, 2026-11-02 to 2026-11-15, settled on store scans."},"step":"agree"}},{"ts":"2026-12-09T02:18:05.594Z","t_ms":23605,"kind":"gemini","agent":"retailer","purpose":"Respond to the brand's terms","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Round 1. The brand agent's current terms: {\"skus\":[\"NF-101\",\"NF-102\",\"NF-103\"],\"stores\":[\"HM-002\",\"HM-003\",\"HM-005\",\"HM-007\",\"HM-008\",\"HM-011\",\"HM-013\",\"HM-014\",\"HM-017\",\"HM-019\"],\"start_date\":\"2026-11-02\",\"end_date\":\"2026-11-15\",\"discount_per_unit\":1,\"budget_cap\":600000,\"display_fee\":0,\"proof_required\":\"store-level sales scans\"}. Their note: \"Initial proposal\". Accept, or counter with a display fee.","tools":["accept_deal","counter_deal"],"call":{"name":"counter_deal","args":{"display_fee":60000,"note":"We require an end-cap display fee of $60,000 for featuring these products."}},"tokens":445,"ms":1503},{"ts":"2026-12-09T02:18:05.595Z","t_ms":23606,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:05.595Z","from":"agent://harbor-market/supplier-funding","to":"agent://northfield-foods/trade-promotion","type":"deal.counter","payload":{"display_fee":60000,"note":"We require an end-cap display fee of $60,000 for featuring these products."},"step":"agree"}},{"ts":"2026-12-09T02:18:12.080Z","t_ms":30091,"kind":"gemini","agent":"brand","purpose":"Answer the retailer agent's counter-offer","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"The retailer agent countered. Current terms: {\"skus\":[\"NF-101\",\"NF-102\",\"NF-103\"],\"stores\":[\"HM-002\",\"HM-003\",\"HM-005\",\"HM-007\",\"HM-008\",\"HM-011\",\"HM-013\",\"HM-014\",\"HM-017\",\"HM-019\"],\"start_date\":\"2026-11-02\",\"end_date\":\"2026-11-15\",\"discount_per_unit\":1,\"budget_cap\":600000,\"display_fee\":60000,\"proof_required\":\"store-level sales scans\"}. Their note: \"We require an end-cap display fee of $60,000 for featuring these products.\". Accept, or counter with a different display fee within your limit.","tools":["accept_deal","counter_deal"],"call":{"name":"counter_deal","args":{"note":"Our maximum allowable end-cap display fee is $40,000. We can agree to this amount to move forward.","display_fee":40000}},"tokens":631,"ms":6485},{"ts":"2026-12-09T02:18:12.080Z","t_ms":30091,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:12.080Z","from":"agent://northfield-foods/trade-promotion","to":"agent://harbor-market/supplier-funding","type":"deal.counter","payload":{"display_fee":40000,"note":"Our maximum allowable end-cap display fee is $40,000. We can agree to this amount to move forward."},"step":"agree"}},{"ts":"2026-12-09T02:18:25.080Z","t_ms":43091,"kind":"gemini","agent":"retailer","purpose":"Respond to the brand's terms","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Round 2. The brand agent's current terms: {\"skus\":[\"NF-101\",\"NF-102\",\"NF-103\"],\"stores\":[\"HM-002\",\"HM-003\",\"HM-005\",\"HM-007\",\"HM-008\",\"HM-011\",\"HM-013\",\"HM-014\",\"HM-017\",\"HM-019\"],\"start_date\":\"2026-11-02\",\"end_date\":\"2026-11-15\",\"discount_per_unit\":1,\"budget_cap\":600000,\"display_fee\":40000,\"proof_required\":\"store-level sales scans\"}. Their note: \"Our maximum allowable end-cap display fee is $40,000. We can agree to this amount to move forward.\". Accept, or counter with a display fee.","tools":["accept_deal","counter_deal"],"call":{"name":"accept_deal","args":{"note":"Accepted the $40,000 display fee as it meets our minimum floor."}},"tokens":460,"ms":13000},{"ts":"2026-12-09T02:18:25.080Z","t_ms":43091,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:25.080Z","from":"agent://harbor-market/supplier-funding","to":"agent://northfield-foods/trade-promotion","type":"deal.accept","payload":{"note":"Accepted the $40,000 display fee as it meets our minimum floor."},"step":"agree"}},{"ts":"2026-12-09T02:18:27.820Z","t_ms":45831,"kind":"bigquery","op":"load","agent":"brand","label":"Write the agreed deal to the shared record","table":"tp2.deals","row_count":1,"rows_preview":[{"run_id":"run-20261209021741-7f70","deal_id":"DEAL-20261209","brand":"Northfield Foods","retailer":"Harbor Market","skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":40000,"proof_required":"store-level sales scans","agreed_at":"2026-12-09T02:18:25.081Z"}],"job_id":"12248cda-fdb5-47ce-af59-3c5efde3805b","location":"US","ms":2739},{"ts":"2026-12-09T02:18:27.821Z","t_ms":45832,"kind":"chat","from":"agent","text":"Deal agreed with Harbor Market's agent. They asked for $60,000 for end-caps; we settled at $40,000. It is on the shared record, so both sides settle against the same terms.","card":{"type":"deal","deal":{"run_id":"run-20261209021741-7f70","deal_id":"DEAL-20261209","brand":"Northfield Foods","retailer":"Harbor Market","skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":40000,"proof_required":"store-level sales scans","agreed_at":"2026-12-09T02:18:25.081Z"}}},{"ts":"2026-12-09T02:18:27.821Z","t_ms":45832,"kind":"phase","step":"run","title":"Run","detail":"2026-11-02 → 2026-11-15: store scans stream into BigQuery"},{"ts":"2026-12-09T02:18:28.854Z","t_ms":46865,"kind":"bigquery","op":"query","agent":"brand","label":"Store scans received during the promotion","sql":"SELECT IF(store IN UNNEST(@stores), 'promoted', store_group) AS store_group,\n       COUNT(*) AS scan_rows, SUM(units) AS units, COUNT(DISTINCT store) AS stores\nFROM `tp2.sales_daily`\nWHERE sku IN UNNEST(@skus) AND date BETWEEN @start AND @end\nGROUP BY 1 ORDER BY 1 DESC","params":{"skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start":"2026-11-02","end":"2026-11-15"},"row_count":3,"rows_preview":[{"store_group":"promoted","scan_rows":420,"units":385591,"stores":10},{"store_group":"control","scan_rows":840,"units":354881,"stores":20},{"store_group":"candidate","scan_rows":420,"units":189453,"stores":10}],"bytes":0,"job_id":"1d78cf05-8427-44a3-8bd7-d5457e6e5029","location":"US","ms":1033},{"ts":"2026-12-09T02:18:28.854Z","t_ms":46865,"kind":"chat","from":"agent","text":"The promotion ran 2026-11-02 to 2026-11-15. 420 daily store scans from the 10 promoted stores, plus the control stores, are on the shared record."},{"ts":"2026-12-09T02:18:28.854Z","t_ms":46865,"kind":"phase","step":"settle","title":"Settle","detail":"The retailer agent claims; the brand agent checks every line in BigQuery"},{"ts":"2026-12-09T02:18:31.688Z","t_ms":49699,"kind":"gemini","agent":"retailer","purpose":"Submit the claim for payment","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"The promotion has ended. Your system built a claim of 60 lines totalling $515,876. Submit it to the brand agent with a one-sentence cover note.","tools":["submit_claim"],"call":{"name":"submit_claim","args":{"note":"Here is the final promotion claim totaling $515,876 across 60 lines for the completed promotion."}},"tokens":238,"ms":2829},{"ts":"2026-12-09T02:18:36.195Z","t_ms":54206,"kind":"bigquery","op":"load","agent":"retailer","label":"Retailer's claim lines land on the shared record","table":"tp2.claims","row_count":60,"rows_preview":[{"run_id":"run-20261209021741-7f70","line_id":"CL-0001","store":"HM-002","sku":"NF-101","period_start":"2026-11-02","period_end":"2026-11-15","units":15133,"amount":15133,"reason_code":"TPR-SCAN"},{"run_id":"run-20261209021741-7f70","line_id":"CL-0002","store":"HM-002","sku":"NF-101","period_start":"2026-11-16","period_end":"2026-11-18","units":1589,"amount":1589,"reason_code":"TPR-SCAN"},{"run_id":"run-20261209021741-7f70","line_id":"CL-0003","store":"HM-002","sku":"NF-102","period_start":"2026-11-02","period_end":"2026-11-15","units":15273,"amount":15273,"reason_code":"TPR-SCAN"}],"job_id":"277c82a5-6c3e-488a-9f62-df923b343bb1","location":"US","ms":4507},{"ts":"2026-12-09T02:18:36.195Z","t_ms":54206,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:36.195Z","from":"agent://harbor-market/supplier-funding","to":"agent://northfield-foods/trade-promotion","type":"claim.submit","payload":{"claim_total":515876,"lines":60,"note":"Here is the final promotion claim totaling $515,876 across 60 lines for the completed promotion."},"step":"settle"}},{"ts":"2026-12-09T02:18:38.047Z","t_ms":56058,"kind":"gemini","agent":"brand","purpose":"Decide how to handle the incoming claim","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Harbor Market's agent submitted a claim: 60 lines, $515,876. Their note: \"Here is the final promotion claim totaling $515,876 across 60 lines for the completed promotion.\". Decide how to verify it before paying.","tools":["check_claim_against_record"],"call":{"name":"check_claim_against_record","args":{"checks":["Harbor Market 60 lines $515876 claim verification"]}},"tokens":424,"ms":1852},{"ts":"2026-12-09T02:18:39.341Z","t_ms":57352,"kind":"bigquery","op":"query","agent":"brand","label":"Check every claim line against the deal and the scans","sql":"WITH d AS (SELECT * FROM `tp2.deals` WHERE run_id = @run LIMIT 1),\nc AS (SELECT * FROM `tp2.claims` WHERE run_id = @run),\nranked AS (\n  SELECT c.*, ROW_NUMBER() OVER (\n    PARTITION BY store, sku, period_start, period_end, CAST(ROUND(amount, 2) AS STRING)\n    ORDER BY line_id) AS rn\n  FROM c),\nscan AS (\n  SELECT s.store, s.sku, SUM(s.units) AS units FROM `tp2.sales_daily` s, d\n  WHERE s.date BETWEEN d.start_date AND d.end_date GROUP BY 1, 2)\nSELECT r.line_id, r.store, r.sku, CAST(r.period_start AS STRING) period_start,\n       CAST(r.period_end AS STRING) period_end, r.units, r.amount, r.reason_code,\n       IFNULL(scan.units, 0) AS scanned_units,\n  CASE\n    WHEN r.reason_code = 'DISPLAY-FEE' AND r.amount > d.display_fee THEN 'over_fee'\n    WHEN r.reason_code = 'DISPLAY-FEE' THEN NULL\n    WHEN r.sku NOT IN UNNEST(d.skus) THEN 'not_in_deal'\n    WHEN r.store NOT IN UNNEST(d.stores) THEN 'store_not_in_deal'\n    WHEN r.period_start \u003c d.start_date OR r.period_end > d.end_date THEN 'outside_window'\n    WHEN r.rn > 1 THEN 'duplicate'\n    WHEN r.units > IFNULL(scan.units, 0) THEN 'over_scanned'\n  END AS issue\nFROM ranked r CROSS JOIN d\nLEFT JOIN scan ON scan.store = r.store AND scan.sku = r.sku\nORDER BY issue IS NULL, r.line_id","params":{"run":"run-20261209021741-7f70"},"row_count":60,"rows_preview":[{"line_id":"CL-0002","store":"HM-002","sku":"NF-101","period_start":"2026-11-16","period_end":"2026-11-18","units":1589,"amount":1589,"reason_code":"TPR-SCAN","scanned_units":15133,"issue":"outside_window","status":"flagged","reason":"Dates fall outside the agreed promotion window"},{"line_id":"CL-0004","store":"HM-002","sku":"NF-102","period_start":"2026-11-16","period_end":"2026-11-18","units":1462,"amount":1462,"reason_code":"TPR-SCAN","scanned_units":15273,"issue":"outside_window","status":"flagged","reason":"Dates fall outside the agreed promotion window"},{"line_id":"CL-0006","store":"HM-002","sku":"NF-103","period_start":"2026-11-16","period_end":"2026-11-18","units":1506,"amount":1506,"reason_code":"TPR-SCAN","scanned_units":15191,"issue":"outside_window","status":"flagged","reason":"Dates fall outside the agreed promotion window"},{"line_id":"CL-0007","store":"HM-002","sku":"NF-900","period_start":"2026-11-02","period_end":"2026-11-15","units":2449,"amount":2449,"reason_code":"TPR-SCAN","scanned_units":2449,"issue":"not_in_deal","status":"flagged","reason":"Product is not in the agreed deal"},{"line_id":"CL-0011","store":"HM-003","sku":"NF-900","period_start":"2026-11-02","period_end":"2026-11-15","units":2198,"amount":2198,"reason_code":"TPR-SCAN","scanned_units":2198,"issue":"not_in_deal","status":"flagged","reason":"Product is not in the agreed deal"},{"line_id":"CL-0013","store":"HM-005","sku":"NF-101","period_start":"2026-11-16","period_end":"2026-11-18","units":989,"amount":989,"reason_code":"TPR-SCAN","scanned_units":10495,"issue":"outside_window","status":"flagged","reason":"Dates fall outside the agreed promotion window"}],"bytes":396456,"job_id":"32fcf357-a655-4580-bd4b-9121b9dd7c95","location":"US","ms":1294},{"ts":"2026-12-09T02:18:44.671Z","t_ms":62682,"kind":"gemini","agent":"brand","purpose":"Settle the claim with the retailer agent","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"The BigQuery check of the claim returned: {\"claim_total\":515876,\"approved_total\":425591,\"flagged_total\":90285,\"flagged_groups\":[{\"reason\":\"Dates fall outside the agreed promotion window\",\"lines\":12,\"amount\":16480},{\"reason\":\"Product is not in the agreed deal\",\"lines\":10,\"amount\":21260},{\"reason\":\"Store is not in the agreed deal\",\"lines\":6,\"amount\":37412},{\"reason\":\"Duplicate of another claim line\",\"lines\":1,\"amount\":15133}]}.\nSend the settlement to the retailer agent: the approved amount exactly as given, and a short plain-English explanation of each flagged group.","tools":["settle_claim"],"call":{"name":"settle_claim","args":{"explanation":"Claim partially settled. Flagged amounts: $16,480 for dates outside the agreed window (12 lines); $21,260 for products not in the agreed deal (10 lines); $37,412 for stores not in the agreed deal (6 lines); and $15,133 for duplicate claim lines (1 line).","approved_amount":425591}},"tokens":607,"ms":5329},{"ts":"2026-12-09T02:18:44.671Z","t_ms":62682,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:18:44.671Z","from":"agent://northfield-foods/trade-promotion","to":"agent://harbor-market/supplier-funding","type":"claim.settle","payload":{"approved_amount":425591,"flagged_amount":90285,"explanation":"Claim partially settled. Flagged amounts: $16,480 for dates outside the agreed window (12 lines); $21,260 for products not in the agreed deal (10 lines); $37,412 for stores not in the agreed deal (6 lines); and $15,133 for duplicate claim lines (1 line)."},"step":"settle"}},{"ts":"2026-12-09T02:18:44.671Z","t_ms":62682,"kind":"chat","from":"agent","text":"Harbor Market claimed $515,876. I checked all 60 lines against the deal and the store scans: $425,591 approved, $90,285 flagged and explained to their agent.","card":{"type":"settlement","claim_total":515876,"approved_total":425591,"flagged_total":90285,"flagged_groups":[{"reason":"Dates fall outside the agreed promotion window","lines":12,"amount":16480},{"reason":"Product is not in the agreed deal","lines":10,"amount":21260},{"reason":"Store is not in the agreed deal","lines":6,"amount":37412},{"reason":"Duplicate of another claim line","lines":1,"amount":15133}],"checks":["Harbor Market 60 lines $515876 claim verification"]}},{"ts":"2026-12-09T02:18:44.671Z","t_ms":62682,"kind":"phase","step":"measure","title":"Measure","detail":"Promoted vs control stores in BigQuery; the result is written back for the next plan"},{"ts":"2026-12-09T02:18:50.959Z","t_ms":68970,"kind":"gemini","agent":"brand","purpose":"Decide how to measure whether it paid back","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"The promotion has been settled. Measure whether it paid back. Choose the comparison.","tools":["measure_promotion"],"call":{"name":"measure_promotion","args":{"comparison":"promoted vs control stores"}},"tokens":361,"ms":6288},{"ts":"2026-12-09T02:18:52.161Z","t_ms":70172,"kind":"bigquery","op":"query","agent":"brand","label":"Promoted vs control stores, before and during the promotion","sql":"WITH d AS (SELECT * FROM `tp2.deals` WHERE run_id = @run LIMIT 1)\nSELECT IF(s.store IN UNNEST(d.stores), 'promo', 'control') AS store_group,\n       SUM(IF(s.date BETWEEN d.start_date AND d.end_date, s.units, 0)) AS units_during,\n       SUM(IF(s.date BETWEEN @pre_from AND @pre_to, s.units, 0)) AS units_before,\n       COUNT(DISTINCT s.store) AS stores\nFROM `tp2.sales_daily` s, d\nWHERE s.sku IN UNNEST(d.skus) AND (s.store IN UNNEST(d.stores) OR s.store_group = 'control')\nGROUP BY 1 ORDER BY 1 DESC","params":{"run":"run-20261209021741-7f70","pre_from":"2026-09-07","pre_to":"2026-11-01"},"row_count":2,"rows_preview":[{"store_group":"promo","units_during":385591,"units_before":728543,"stores":10},{"store_group":"control","units_during":354881,"units_before":1423122,"stores":20}],"bytes":491140,"job_id":"e8559d14-a305-4d77-aab9-b1cc8d1cbfa5","location":"US","ms":1202},{"ts":"2026-12-09T02:18:57.860Z","t_ms":75871,"kind":"gemini","agent":"brand","purpose":"Report the result to the manager","model":"gemini-2.5-flash","served_by":"gemini-3.5-flash-lite","prompt":"Measured results from BigQuery (promoted vs control stores): {\"promoted_units\":385591,\"units_expected_without_promotion\":181675,\"incremental_units\":203916,\"lift_pct\":112.2,\"incremental_margin\":509790,\"cost\":425591,\"roi_pct\":19.8,\"subsidised_share_pct\":47.1}. You had forecast ROI 14.3% for your plan; last year's $2-off-everywhere promotion returned -51.4%.\nTell your manager whether it paid back, in three short sentences, comparing with last year. Then give one learning to carry into the next plan.","tools":["report_roi"],"call":{"name":"report_roi","args":{"learning":"Targeted end-caps and feature ads outperform blanket discounts by driving higher volume without eroding margin.","verdict":"The promotion paid back with a 19.8% ROI, outperforming our 14.3% forecast. This is a dramatic improvement over last year's disastrous -51.4% return. Targeted mechanics proved far more profitable than blanket discounting."}},"tokens":590,"ms":5699},{"ts":"2026-12-09T02:19:00.466Z","t_ms":78477,"kind":"bigquery","op":"load","agent":"brand","label":"Write the result back so the next plan learns from it","table":"tp2.promo_results","row_count":1,"rows_preview":[{"run_id":"run-20261209021741-7f70","deal_id":"DEAL-20261209","stores":10,"discount_per_unit":1,"lift_pct":112.2,"roi_pct":19.8,"trade_spend":425591,"incremental_margin":509790,"learning":"Targeted end-caps and feature ads outperform blanket discounts by driving higher volume without eroding margin."}],"job_id":"2cc6bed1-0190-4a5a-9a2f-8d4c9e0a7e86","location":"US","ms":2606},{"ts":"2026-12-09T02:19:00.466Z","t_ms":78477,"kind":"a2a","message":{"protocol":"tp2/0.1 (on A2A)","ts":"2026-12-09T02:19:00.466Z","from":"agent://northfield-foods/trade-promotion","to":"agent://harbor-market/supplier-funding","type":"promo.result","payload":{"lift_pct":112.2,"roi_pct":19.8,"note":"Result shared on the record for the next joint plan."},"step":"measure"}},{"ts":"2026-12-09T02:19:00.466Z","t_ms":78477,"kind":"chat","from":"agent","text":"The promotion paid back with a 19.8% ROI, outperforming our 14.3% forecast. This is a dramatic improvement over last year's disastrous -51.4% return. Targeted mechanics proved far more profitable than blanket discounting.","card":{"type":"roi","roi":{"promoted_units":385591,"units_expected_without_promotion":181675,"incremental_units":203916,"lift_pct":112.2,"incremental_margin":509790,"cost":425591,"roi_pct":19.8,"subsidised_share_pct":47.1},"learning":"Targeted end-caps and feature ads outperform blanket discounts by driving higher volume without eroding margin.","forecast":{"roi_pct":14.3,"cost":407008,"lift_pct":100,"gemini_lift_estimate":117.4},"last_year_roi_pct":-51.4}},{"ts":"2026-12-09T02:19:04.513Z","t_ms":82524,"kind":"bigquery","op":"load","agent":"system","label":"Archive every protocol message for audit","table":"tp2.messages","row_count":7,"rows_preview":[{"run_id":"run-20261209021741-7f70","seq":1,"ts":"2026-12-09T02:18:04.091Z","sender":"agent://northfield-foods/trade-promotion","receiver":"agent://harbor-market/supplier-funding","type":"deal.propose","payload":"{\"skus\":[\"NF-101\",\"NF-102\",\"NF-103\"],\"stores\":\"10 end-cap stores\",\"start_date\":\"2026-11-02\",\"end_date\":\"2026-11-15\",\"discount_per_unit\":1,\"budget_cap\":600000,\"display_fee\":0,\"proof_required\":\"store-level sales scans\",\"note\":\"Proposing $1 off NF-101, NF-102, NF-103 in your 10 end-cap stores, 2026-11-02 to 2026-11-15, settled on store scans.\"}"},{"run_id":"run-20261209021741-7f70","seq":2,"ts":"2026-12-09T02:18:05.595Z","sender":"agent://harbor-market/supplier-funding","receiver":"agent://northfield-foods/trade-promotion","type":"deal.counter","payload":"{\"display_fee\":60000,\"note\":\"We require an end-cap display fee of $60,000 for featuring these products.\"}"},{"run_id":"run-20261209021741-7f70","seq":3,"ts":"2026-12-09T02:18:12.080Z","sender":"agent://northfield-foods/trade-promotion","receiver":"agent://harbor-market/supplier-funding","type":"deal.counter","payload":"{\"display_fee\":40000,\"note\":\"Our maximum allowable end-cap display fee is $40,000. We can agree to this amount to move forward.\"}"}],"job_id":"a9e9f592-818f-45c4-a470-fba9c63cf0ab","location":"US","ms":4047},{"ts":"2026-12-09T02:19:04.513Z","t_ms":82524,"kind":"phase","step":"done","title":"Done","detail":"One promotion, planned to measured, on one shared record"},{"ts":"2026-12-09T02:19:04.513Z","t_ms":82524,"kind":"done","result":{"run_id":"run-20261209021741-7f70","mode":"live","model":"gemini-2.5-flash","brand":"Northfield Foods","retailer":"Harbor Market","request":"Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, Nov 2 to 15. Keep it under $1.5M, and tell me afterwards if it paid back.","deal":{"run_id":"run-20261209021741-7f70","deal_id":"DEAL-20261209","brand":"Northfield Foods","retailer":"Harbor Market","skus":["NF-101","NF-102","NF-103"],"stores":["HM-002","HM-003","HM-005","HM-007","HM-008","HM-011","HM-013","HM-014","HM-017","HM-019"],"start_date":"2026-11-02","end_date":"2026-11-15","discount_per_unit":1,"budget_cap":600000,"display_fee":40000,"proof_required":"store-level sales scans","agreed_at":"2026-12-09T02:18:25.081Z"},"asked":{"plan":"$2 off · all 20 stores","roi_pct":-51.4,"cost":1216036},"forecast":{"roi_pct":14.3,"cost":407008,"lift_pct":100,"gemini_lift_estimate":117.4},"last_year_roi_pct":-51.4,"claim":{"total":515876,"lines":60},"settlement":{"approved_total":425591,"flagged_total":90285,"flagged_groups":[{"reason":"Dates fall outside the agreed promotion window","lines":12,"amount":16480},{"reason":"Product is not in the agreed deal","lines":10,"amount":21260},{"reason":"Store is not in the agreed deal","lines":6,"amount":37412},{"reason":"Duplicate of another claim line","lines":1,"amount":15133}]},"roi":{"promoted_units":385591,"units_expected_without_promotion":181675,"incremental_units":203916,"lift_pct":112.2,"incremental_margin":509790,"cost":425591,"roi_pct":19.8,"subsidised_share_pct":47.1},"verdict":"The promotion paid back with a 19.8% ROI, outperforming our 14.3% forecast. This is a dramatic improvement over last year's disastrous -51.4% return. Targeted mechanics proved far more profitable than blanket discounting.","learning":"Targeted end-caps and feature ads outperform blanket discounts by driving higher volume without eroding margin.","usage":{"gemini_calls":11,"gemini_tokens":5964,"bigquery_queries":5,"bigquery_bytes":887596,"bigquery_loads":4,"rows_loaded":69,"sales_rows":11680,"protocol_messages":7},"duration_ms":82524}}]};</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const money = (x) => '$' + Math.round(x).toLocaleString('en-US');
+const mk = (x) => x >= 1e6 ? '$' + (x / 1e6).toFixed(2) + 'M' : '$' + Math.round(x / 1e3) + 'k';
+const pct = (x) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x) + '%';
+const P = new URLSearchParams(location.search);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const NAMES = { brand: 'Northfield', retailer: 'Harbor Market', system: 'setup' };
+const agentOf = (u) => (u.includes('northfield') ? 'brand' : 'retailer');
+const DEFAULT_REQ = 'Plan a two-week $2-off promotion on our three oat cereals in all 20 Harbor Market stores, 2026-11-02 to 2026-11-15. Keep it under $1.5M, and tell me afterwards if it paid back.';
+const ORDER = ['plan', 'agree', 'run', 'settle', 'measure'];
+const DATES = { plan: 'Oct 19, 2026', agree: 'Oct 20, 2026', run: 'Nov 2, 2026', settle: 'Nov 18, 2026', measure: 'Nov 22, 2026' };
+const brief = (t, n = 120) => { t = String(t || '').replace(/\s+/g, ' ').trim(); if (t.length <= n) return t; const cut = t.slice(0, n); const i = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('; ')); return (i > 40 ? cut.slice(0, i + 1) : cut.replace(/\s\S*$/, '') + '…'); };
+let C, phase, state, t0, timer, lastResult;
+
+// ================= launch scenes =================
+let skipping = false;
+$('skip').onclick = () => { skipping = true; };
+const hold = async (ms) => { const end = Date.now() + ms; while (Date.now() < end && !skipping) await wait(100); };
+function show(id) { document.querySelectorAll('.sc').forEach((x) => x.classList.toggle('on', x.id === id)); }
+const cue = (name, hold = 1.4) => { (window.cues ||= []).push({ name, t: Date.now(), hold }); };
+async function intro() {
+  skipping = false; $('launch').classList.add('on'); cue('intro', 0);
+  show('sc1'); await hold(300); $('t1').className = 'big show'; await hold(2600); $('t1').className = 'big out'; await hold(350);
+  $('t2').className = 'big show'; await hold(2500);
+  show('sc2'); $('rings').classList.remove('join'); $('t3').className = 'big tagl'; await hold(150); $('rings').classList.add('join'); await hold(1300); $('t3').className = 'big tagl show'; await hold(2300);
+  show('sc3'); const mk = $('mkt'), cur = $('cursor'), btn = $('enbtn');
+  mk.classList.remove('show'); btn.className = 'en'; btn.textContent = 'Enable'; document.querySelectorAll('.mrow').forEach((r) => r.classList.remove('show')); $('duo').classList.remove('show');
+  cur.style.left = '72%'; cur.style.top = '82%'; await hold(100); mk.classList.add('show'); await hold(700);
+  const br = btn.getBoundingClientRect(); cur.style.left = (br.left + br.width / 2) + 'px'; cur.style.top = (br.top + br.height / 2) + 'px'; await hold(1000);
+  btn.style.transform = 'scale(.94)'; await hold(150); btn.style.transform = ''; btn.className = 'en done'; btn.textContent = 'Enabled ✓'; cur.style.opacity = 0;
+  for (const r of document.querySelectorAll('.mrow')) { await hold(520); r.classList.add('show'); }
+  await hold(500); $('duo').classList.add('show'); sup('Turn it on in Google Cloud.'); await hold(2300); sup('');
+  cur.style.opacity = 1; $('launch').classList.remove('on'); document.body.dataset.stage = '1'; cue('stage', 0);
+}
+async function outro(r) {
+  if (!r) return;
+  cue('outro', 0); sup(''); $('launch').classList.add('on'); $('skip').style.display = 'none';
+  $('o-was').textContent = pct(Math.round(r.last_year_roi_pct)); $('o-now').textContent = pct(Math.round(r.roi.roi_pct)); $('o-caught').textContent = mk(r.settlement.flagged_total);
+  show('sc4'); $('num').classList.remove('strike'); await wait(200); $('num').classList.add('strike'); await wait(3600);
+  show('sc5'); await wait(2700);
+  show('sc6'); document.querySelectorAll('.ab,.al').forEach((x) => x.classList.remove('show'));
+  for (const k of [0, 1, 2]) { document.querySelector(`.ab[data-i="${k}"]`).classList.add('show'); await wait(380); const l = document.querySelector(`.al[data-i="${k}"]`); if (l) l.classList.add('show'); await wait(200); }
+  await wait(2200);
+  show('sc7'); await wait(3800); document.body.dataset.outro = '1';
+}
+// ---------- film direction: a camera that moves to what is acting, and short supers ----------
+const FILM = P.get('film') === '1';
+if (FILM) document.body.classList.add('film');
+let lastCam = 0, camTimer = null, camNow = 'all', supShown = new Set();
+function sup(text) {
+  const el = $('super');
+  if (!text) { el.classList.remove('on'); return; }
+  if (supShown.has(text)) return; supShown.add(text);
+  el.classList.remove('on'); setTimeout(() => { el.textContent = text; el.classList.add('on'); cue('super', 2.4); }, 300);
+  setTimeout(() => { if (el.textContent === text) el.classList.remove('on'); }, 3600);
+}
+const CAM = { brand: () => $('co-b'), retailer: () => $('co-r'), left: () => document.querySelector('.lane'), back: () => { const o = [...document.querySelectorAll('.ln.open')].pop() || [...document.querySelectorAll('.ln')].pop(); return o || document.querySelector('.bk'); } };
+function applyCam(name) {
+  const st = document.querySelector('.stage'); camNow = name; lastCam = Date.now(); cue('cam', 1.4);
+  if (name === 'all') { st.style.transform = ''; return; }
+  const prev = st.style.transform; st.style.transition = 'none'; st.style.transform = '';
+  const s = st.getBoundingClientRect(), r = CAM[name]().getBoundingClientRect();
+  st.style.transform = prev; void st.offsetWidth; st.style.transition = '';
+  const k = Math.max(1, Math.min((s.width * 0.9) / r.width, (s.height * 0.86) / r.height, name === 'back' ? 1.9 : 1.75));
+  const cx = r.left - s.left + r.width / 2, cy = r.top - s.top + r.height / 2;
+  let tx = s.width / 2 - cx * k, ty = s.height / 2 - cy * k;
+  tx = Math.min(0, Math.max(s.width - s.width * k, tx)); ty = Math.min(0, Math.max(s.height - s.height * k, ty));
+  st.style.transform = `translate(${tx}px,${ty}px) scale(${k})`;
+}
+// director: events set where the camera should be; a ticker moves it there, holding each shot >= 1.8 s
+let camWant = 'all', backKey = null;
+function cam(name) { if (FILM) camWant = name; }
+if (FILM) setInterval(() => {
+  const since = Date.now() - lastCam;
+  if (camWant !== camNow && since > 1800) { applyCam(camWant); backKey = CAM.back(); return; }
+  if (camNow === 'back' && since > 900) { const t = CAM.back(); if (t !== backKey) { backKey = t; applyCam('back'); } }
+}, 200);
+function direct(e) {
+  if (!FILM) return;
+  if (e.kind === 'chat' && e.from === 'user' && !state.approvedOnce && !state.dirAsk) { state.dirAsk = 1; cam('brand'); sup('Ask in your own words.'); cue('ask', 2); }
+  else if (e.kind === 'gemini' && e.call?.name === 'get_sales_baseline') { cam('back'); sup('Plans from your own data.'); }
+  else if (e.kind === 'bigquery' && e.label?.startsWith("Last year's")) { cam('back'); cue('hist', 2.6); }
+  else if (e.kind === 'chat' && e.card?.type === 'deal-draft') { cam('brand'); sup('Finds a better plan.'); cue('draft', 4); }
+  else if (e.kind === 'user') { state.approvedOnce = 1; cue('approve', 1.5); }
+  else if (e.kind === 'a2a' && e.message.type === 'deal.propose') { cam('retailer'); sup('Agents agree in seconds.'); cue('a2a', 2.2); }
+  else if (e.kind === 'a2a' && e.message.type.startsWith('deal.')) { cam('retailer'); cue('a2a', 2.4); }
+  else if (e.kind === 'chat' && e.card?.type === 'deal') { cam('brand'); cue('deal', 2); }
+  else if (e.kind === 'phase' && e.step === 'run') { cam('retailer'); sup('Runs where promotions run today.'); cue('run', 2.6); }
+  else if (e.kind === 'a2a' && e.message.type === 'claim.submit') { cam('retailer'); sup('Every claim checked before payment.'); cue('claim', 2); }
+  else if (e.kind === 'bigquery' && e.label?.startsWith('Check every')) { cam('back'); cue('check', 2.6); }
+  else if (e.kind === 'a2a' && e.message.type === 'claim.settle') { cam('retailer'); cue('settle', 2.8); }
+  else if (e.kind === 'chat' && e.card?.type === 'settlement') { cam('brand'); cue('settled', 2.2); }
+  else if (e.kind === 'gemini' && e.call?.name === 'measure_promotion') { cam('back'); sup('Knows what paid back.'); cue('measure', 2); }
+  else if (e.kind === 'chat' && e.card?.type === 'roi') { cam('brand'); cue('roi', 4); }
+  else if (e.kind === 'done') { cam('all'); cue('done', 2.5); }
+  else cue(e.kind, 1.1);
+}
+
+// ================= live demo =================
+function reset() {
+  C = { gem: 0, bq: 0, a2a: 0 }; state = {}; phase = 'plan'; counts();
+  $('b-chat').innerHTML = ''; $('r-chat').innerHTML = ''; $('log').innerHTML = '';
+  st('b', 'No promotion yet', ''); st('r', 'No proposals', '');
+  ['f-asked', 'f-plan', 'f-paid', 'f-roi', 'g-fee', 'g-claim'].forEach((k) => { const b = $(k).querySelector('b'); b.textContent = '—'; b.className = ''; });
+  $('g-price').querySelector('b').textContent = '$5.49';
+  $('today').textContent = 'Oct 19, 2026'; steps(-1); spot(null); light([]);
+  cap('Live', "Northfield's trade manager opens TP2 in their promotion system.");
+  clearInterval(timer); $('clk').textContent = '00:00'; $('gcp-job').textContent = 'last job: —';
+}
+function startTimer() { t0 = Date.now(); clearInterval(timer); timer = setInterval(() => { const s = Math.floor((Date.now() - t0) / 1000); $('clk').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }, 250); }
+function counts() { $('c-gem').textContent = C.gem; $('c-bq').textContent = C.bq; $('c-a2a').textContent = C.a2a; }
+function steps(k) { [...$('steps').children].forEach((s, i) => { s.className = i < k ? 'done' : i === k ? 'on' : ''; }); }
+function st(side, t, cls) { const el = $(side + '-st'); el.textContent = t; el.className = 'st ' + (cls || ''); }
+function field(id, v, cls) { const f = $(id), b = f.querySelector('b'); b.textContent = v; b.className = cls || ''; f.classList.add('flash'); setTimeout(() => f.classList.remove('flash'), 900); }
+function cap(n, t) { $('cap-n').textContent = n; const el = $('cap-t'); el.textContent = t; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+function spot(actor, receiver) {
+  $('co-b').classList.toggle('act', actor === 'brand'); $('co-r').classList.toggle('act', actor === 'retailer');
+  $('co-b').classList.toggle('rx', receiver === 'brand'); $('co-r').classList.toggle('rx', receiver === 'retailer');
+  const all = !actor; $('co-b').style.opacity = all ? 1 : ''; $('co-r').style.opacity = all ? 1 : '';
+}
+function light(nodes, edges = []) {
+  ['brand', 'proto', 'ret', 'bq'].forEach((n) => $('n-' + n).classList.toggle('on', nodes.includes(n)));
+  $('e-b').classList.toggle('on', edges.includes('b')); $('e-r').classList.toggle('on', edges.includes('r'));
+  $('v-b').classList.toggle('on', nodes.includes('bq') && nodes.includes('brand')); $('v-r').classList.toggle('on', nodes.includes('bq') && nodes.includes('ret')); $('v-p').classList.toggle('on', nodes.includes('bq') && nodes.includes('proto'));
+}
+function say(side, cls, label, html) {
+  untype(side);
+  const el = document.createElement('div'); el.className = 'm ' + cls;
+  el.innerHTML = `${label ? `<div class="lbl">${label}</div>` : ''}<div class="bub">${html}</div>`;
+  $(side + '-chat').appendChild(el); $(side + '-chat').scrollTop = 1e9;
+}
+function typing(side) { untype(side); const el = document.createElement('div'); el.className = 'm agent'; el.id = side + '-ty'; el.innerHTML = '<div class="bub"><span class="typing"><i></i><i></i><i></i></span></div>'; $(side + '-chat').appendChild(el); $(side + '-chat').scrollTop = 1e9; }
+const untype = (side) => $(side + '-ty')?.remove();
+
+// back stage: one line per real event; the newest opens with its detail
+function log(badge, cls, html, ms, det) {
+  [...$('log').querySelectorAll('.ln.open')].forEach((x) => x.classList.remove('open'));
+  const el = document.createElement('div'); el.className = 'ln' + (det ? ' open' : '');
+  el.innerHTML = `<div class="row"><span class="badge ${cls}">${badge}</span><span class="t">${html}</span><span class="ms">${ms ? (ms / 1000).toFixed(1) + ' s' : ''}</span></div>${det ? `<div class="det">${det}</div>` : ''}`;
+  if (det) el.onclick = () => { const o = el.classList.contains('open'); [...$('log').querySelectorAll('.ln.open')].forEach((x) => x.classList.remove('open')); if (!o) el.classList.add('open'); };
+  $('log').appendChild(el); $('log').scrollTop = 1e9;
+}
+function sqlHL(q) {
+  return esc(q).replace(/\b(SELECT|FROM|WHERE|AND|OR|GROUP BY|ORDER BY|WITH|AS|LEFT JOIN|CROSS JOIN|JOIN|ON|CASE|WHEN|THEN|ELSE|END|IN|UNNEST|NOT|IS|NULL|LIMIT|BETWEEN|OVER|PARTITION BY|ROW_NUMBER|SUM|AVG|COUNT|DISTINCT|ROUND|IFNULL|IF|CAST|STRING|DESC|ARRAY_AGG|ARRAY_TO_STRING)\b/g, '<span class="kw">$1</span>')
+    .replace(/'[^']*'/g, (m) => `<span class="str">${m}</span>`).replace(/(@\w+)/g, '<span class="prm">$1</span>');
+}
+function rowsTable(rows, n = 3) {
+  if (!rows?.length) return '';
+  const cols = Object.keys(rows[0]).filter((k) => !['run_id', 'reason_code', 'period_end', 'ts', 'store_list'].includes(k)).slice(0, 6);
+  const fmt = (v) => (typeof v === 'number' ? v.toLocaleString('en-US') : v === null || v === undefined ? '—' : String(v).slice(0, 28));
+  return `<table class="mini"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, n).map((r) => `<tr>${cols.map((c) => `<td>${esc(fmt(r[c]))}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+const jsonHL = (o) => esc(JSON.stringify(o, null, 1)).replace(/&quot;(\w+)&quot;:/g, '<span class="k">"$1"</span>:');
+function jobMeta(e) {
+  if (e.job_id) $('gcp-job').textContent = 'last job: ' + e.job_id.slice(0, 22) + (e.job_id.length > 22 ? '…' : '');
+  const bits = [];
+  if (e.job_id) bits.push(`BigQuery job <code>${esc(e.job_id.slice(0, 26))}${e.job_id.length > 26 ? '…' : ''}</code>`);
+  if (e.location) bits.push(e.location);
+  if (e.bytes) bits.push(Math.round(e.bytes / 1e3).toLocaleString('en-US') + ' KB scanned');
+  if (e.row_count !== undefined) bits.push(`${e.row_count.toLocaleString('en-US')} rows`);
+  return bits.length ? `<div class="meta2">${bits.join(' · ')}</div>` : '';
+}
+
+const GEM = {
+  get_sales_baseline: 'decided it needs sales data first',
+  review_past_promotions: "decided to check last year's results before planning",
+  draft_deal: 'drafted a better plan from the data',
+  counter_deal: 'decided to counter',
+  accept_deal: 'decided to accept',
+  submit_claim: 'wrote the claim cover note',
+  check_claim_against_record: 'decided to check every claim line',
+  settle_claim: 'wrote the settlement explanation',
+  measure_promotion: 'decided to compare against control stores',
+  report_roi: 'wrote the result and the learning'
+};
+function onEvent(e) {
+  if (e.kind === 'phase') {
+    if (e.step === 'done') { steps(5); spot(null); light([]); cap('Done', 'Planned, agreed, run, settled and measured on one shared record. The result is saved for the next plan.'); return; }
+    phase = e.step; steps(ORDER.indexOf(e.step)); if (DATES[e.step]) $('today').textContent = DATES[e.step];
+    const el = document.createElement('div'); el.className = 'ln ph'; el.textContent = `${ORDER.indexOf(e.step) + 1} · ${e.title}`; $('log').appendChild(el);
+    if (e.step === 'run') runCalendar();
+    return;
+  }
+  if (e.kind === 'chat') return onChat(e);
+  if (e.kind === 'user') { log('Human', 'b-user', "Trade manager <b>approved the agent's plan</b>"); return; }
+  if (e.kind === 'gemini') {
+    C.gem++; counts();
+    const side = e.agent === 'brand' ? 'brand' : 'retailer';
+    spot(side); light([side === 'brand' ? 'brand' : 'ret']); typing(side === 'brand' ? 'b' : 'r');
+    $('gcp-model').textContent = e.model;
+    const gdet = `<pre>→ <span class="kw">${esc(e.call.name)}</span>(${jsonHL(e.call.args).slice(0, 700)})</pre><div class="meta2">Gemini <code>${esc(e.model)}</code> chose this tool${e.tokens ? ` · ${e.tokens.toLocaleString('en-US')} tokens` : ''}${e.ms ? ` · ${(e.ms / 1000).toFixed(1)} s` : ''}</div>`;
+    log('Gemini', 'b-gem', `${NAMES[e.agent]} agent ${GEM[e.call.name] || e.call.name}`, e.ms, gdet);
+    if (e.call.name === 'get_sales_baseline') cap('1 · Plan', "Northfield's TP2 agent (Gemini) decides it first needs sales data from the shared record.");
+    if (e.call.name === 'review_past_promotions') cap('1 · Plan', "Before planning, the agent checks what last year's $2-off promotion actually returned.");
+    if (e.call.name === 'check_claim_against_record') cap('4 · Settle', 'The brand agent checks every claim line against the agreed deal and the store scans.');
+    if (e.call.name === 'measure_promotion') cap('5 · Measure', 'Did it pay back? The agent compares the 10 promoted stores with 20 control stores.');
+    return;
+  }
+  if (e.kind === 'bigquery') {
+    C.bq++; counts();
+    const who = e.agent === 'retailer' ? 'retailer' : e.agent === 'brand' ? 'brand' : null;
+    if (who) spot(who); light(who === 'retailer' ? ['ret', 'bq'] : who === 'brand' ? ['brand', 'bq'] : ['bq']);
+    const L = e.label || ''; let t = esc(L);
+    if (L.startsWith('Sales baseline')) t = `Read 8 weeks of store sales → <b>~${Math.round(e.rows_preview?.[0]?.avg_daily_units_per_store || 444)} units/store/day</b>`;
+    else if (L.startsWith("Last year's promotion")) {
+      const h = (e.rows_preview || []).find((r) => r.had_end_cap === true || r.had_end_cap === 'true'), o = (e.rows_preview || []).find((r) => !(r.had_end_cap === true || r.had_end_cap === 'true'));
+      t = `Last year: end-cap stores <b>+${h?.avg_lift_pct}% lift</b>, other stores <b>+${o?.avg_lift_pct}%</b>. Both lost money.`;
+      cap('1 · Plan', `Last year's plan lost money. Only the 10 stores with an end-cap display really responded.`);
+    }
+    else if (L.startsWith('Write the agreed deal')) t = 'Wrote the <b>agreed deal</b> to the shared record';
+    else if (L.startsWith('Store scans')) { const pr = e.rows_preview?.find((r) => r.store_group === 'promoted'); t = `<b>${pr ? Number(pr.scan_rows).toLocaleString('en-US') : ''} store scans</b> landed from the 10 promoted stores`; }
+    else if (L.startsWith('Retailer')) t = `Retailer's <b>${e.row_count} claim lines</b> landed on the shared record`;
+    else if (L.startsWith('Check every')) t = 'Checked every claim line against the deal and the scans';
+    else if (L.startsWith('Promoted vs')) t = 'Compared promoted vs control stores, before and during';
+    else if (L.startsWith('Write the result')) { t = 'Wrote the <b>result and learning back</b> for the next plan'; cap('5 · Learn', 'The result and the learning go back on the shared record. The next plan starts from them.'); }
+    else if (L.startsWith('Archive')) t = `Archived all <b>${e.row_count} protocol messages</b> for audit`;
+    else if (L.startsWith('Load')) t = `Loaded <b>${e.row_count.toLocaleString('en-US')}</b> rows (sample data)`;
+    const bdet = e.op === 'load' ? `<div class="meta2">Load job → table <code>${esc(e.table)}</code></div>${rowsTable(e.rows_preview, 2)}${jobMeta(e)}` : `<pre>${sqlHL(e.sql)}</pre>${rowsTable(e.rows_preview)}${jobMeta(e)}`;
+    log('BigQuery', 'b-bq', t, e.ms, bdet);
+    return;
+  }
+  if (e.kind === 'a2a') {
+    C.a2a++; counts();
+    const m = e.message, p = m.payload, from = agentOf(m.from), to = from === 'brand' ? 'retailer' : 'brand';
+    spot(from, to); light(['brand', 'proto', 'ret'], ['b', 'r']);
+    const arrow = from === 'brand' ? 'Northfield → Harbor Market' : 'Harbor Market → Northfield';
+    const note = brief(p.note || p.explanation || '', 110);
+    const env = { protocol: m.protocol, type: m.type, from: m.from, to: m.to, payload: Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === 'string' && v.length > 70 ? v.slice(0, 70) + '…' : Array.isArray(v) ? (v.length > 3 ? [...v.slice(0, 3), '…'] : v) : v])) };
+    const pdet = `<pre>${jsonHL(env)}</pre><div class="meta2">TP2 message · archived to BigQuery <code>tp2.messages</code></div>`;
+    if (m.type === 'deal.propose') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>propose</b> $1 off in 10 end-cap stores`, 0, pdet);
+      st('b', 'Sent to Harbor Market', 'blue'); st('r', 'New proposal', 'blue');
+      say('r', 'in', "From Northfield's agent", 'Proposal: $1 off three oat cereals in your 10 end-cap stores, Nov 2–15.');
+      cap('2 · Agree', "Northfield's agent sends the deal to Harbor Market's agent over TP2.");
+    }
+    if (m.type === 'deal.counter' && from === 'retailer') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>counter</b> end-cap fee ${money(p.display_fee)}`, 0, pdet);
+      st('r', 'Countered', 'live'); field('g-fee', `asked ${mk(p.display_fee)}`);
+      say('r', 'agent', 'Agent', esc(note)); say('b', 'in', "From Harbor Market's agent", `Counter: ${money(p.display_fee)} for end-cap displays.`);
+      cap('2 · Agree', `Harbor Market's agent, following its category manager's rules, asks ${money(p.display_fee)} for the end-caps.`);
+    }
+    if (m.type === 'deal.counter' && from === 'brand') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>counter</b> end-cap fee ${money(p.display_fee)}`, 0, pdet);
+      say('b', 'agent', 'Agent', esc(note)); say('r', 'in', "From Northfield's agent", `Counter: ${money(p.display_fee)}.`);
+      cap('2 · Agree', `Northfield's agent counters at ${money(p.display_fee)}, inside the limit its manager set.`);
+    }
+    if (m.type === 'deal.accept') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>accept</b>`, 0, pdet);
+      say(from === 'brand' ? 'b' : 'r', 'agent', 'Agent', esc(note || 'Accepted.'));
+      cap('2 · Agree', 'Deal agreed in seconds. Both sides now work from one shared record in BigQuery.');
+    }
+    if (m.type === 'claim.submit') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>claim</b> ${money(p.claim_total)}, ${p.lines} lines`, 0, pdet);
+      st('r', 'Claim sent', 'live'); st('b', 'Claim received', 'live'); state.claim = p.claim_total; field('g-claim', mk(p.claim_total));
+      say('r', 'agent', 'Agent', `Sent our claim, built from our store scans: ${money(p.claim_total)}.`);
+      cap('4 · Settle', `Nov 18: Harbor Market's agent sends its claim for payment: ${money(p.claim_total)}.`);
+    }
+    if (m.type === 'claim.settle') {
+      log('Protocol', 'b-a2a', `${arrow}: <b>settle</b> pay ${money(p.approved_amount)}, return ${money(p.flagged_amount)}`, 0, pdet);
+      st('r', 'Paid', 'ok'); field('g-claim', `${mk(state.claim || 0)} → ${mk(p.approved_amount)}`, 'pos');
+      say('r', 'in', "From Northfield's agent", `Paying ${money(p.approved_amount)}. ${money(p.flagged_amount)} of lines returned, each with a reason.`);
+      cap('4 · Settle', `${money(p.flagged_amount)} of wrong lines caught before payment, each with a reason. ${money(p.approved_amount)} paid. No dispute.`);
+    }
+    if (m.type === 'promo.result') { log('Protocol', 'b-a2a', `${arrow}: <b>result</b> shared for the next joint plan`, 0, pdet); st('r', 'Closed', 'ok'); say('r', 'in', "From Northfield's agent", `Result: ${pct(p.lift_pct)} sales in the 10 stores, ROI ${pct(p.roi_pct)}.`); }
+    return;
+  }
+  if (e.kind === 'done') {
+    clearInterval(timer); untype('b'); untype('r'); lastResult = e.result; document.body.dataset.done = '1';
+    $('modetag').textContent = `Live run · ${(e.result.duration_ms / 1000).toFixed(0)} s · ${e.result.model}`;
+  }
+}
+function onChat(e) {
+  const c = e.card;
+  if (e.from === 'user' && !state.asked) { state.asked = true; spot('brand'); say('b', 'user', 'Trade manager', esc(e.text)); typing('b'); cap('1 · Plan', "The trade manager asks for the same promotion as last year: $2 off in all 20 stores."); return; }
+  if (e.from === 'user') { spot('brand'); say('b', 'user', 'Trade manager', "Approved. Go with your plan."); return; }
+  if (c?.type === 'deal-draft') {
+    spot('brand'); light(['brand']);
+    say('b', 'agent', 'Agent', `${esc(brief(e.text, 230))}<table class="cmp"><tr><td>As asked: $2 off, all 20 stores<br><small style="color:var(--mute)">last year's measured result</small></td><td class="n" style="color:var(--red)">${pct(c.asked.roi_pct)}</td></tr><tr class="rec"><td><b>Recommended:</b> $1 off, 10 end-cap stores<br><small style="color:var(--mute)">forecast, ${mk(c.forecast.cost)}</small></td><td class="n" style="color:var(--green)">${pct(c.forecast.roi_pct)}</td></tr></table><button class="primary" id="approve">Approve agent's plan</button>`);
+    st('b', 'Waiting for your approval', 'blue'); field('f-asked', `${pct(c.asked.roi_pct)} ROI`, 'neg'); field('f-plan', `${pct(c.forecast.roi_pct)} forecast`, 'pos');
+    cap('1 · Plan', 'The agent recommends a different plan: half the discount, only the stores that respond. The manager approves: the only click.');
+    return;
+  }
+  if (c?.type === 'deal') {
+    st('b', 'Agreed', 'ok'); st('r', 'Agreed', 'ok'); field('g-fee', `agreed ${mk(c.deal.display_fee)}`, 'pos');
+    say('b', 'good', 'Agent', `Deal agreed with Harbor Market, ${money(c.deal.display_fee)} for end-caps. I'll run it from here.`);
+    return;
+  }
+  if (c?.type === 'settlement') { st('b', 'Claim settled', 'ok'); field('f-paid', `${mk(c.approved_total)} of ${mk(c.claim_total)}`, 'pos'); say('b', 'good', 'Agent', `Claim checked: paid ${money(c.approved_total)}; ${money(c.flagged_total)} of wrong lines returned.`); return; }
+  if (c?.type === 'roi') {
+    const o = c.roi; spot('brand'); light(['brand']);
+    st('b', `Measured · ROI ${pct(o.roi_pct)}`, o.roi_pct < 0 ? 'bad' : 'ok'); field('f-roi', `${pct(o.roi_pct)} (last year ${pct(c.last_year_roi_pct)})`, o.roi_pct < 0 ? 'neg' : 'pos');
+    say('b', 'agent', 'Agent', `<b>It paid back.</b> ${esc(brief(e.text, 200))}<div style="margin-top:6px;font-size:12px"><b>Learning saved:</b> ${esc(brief(c.learning, 140))}</div>`);
+    cap('5 · Measure', `Measured one week after the promotion: ROI ${pct(o.roi_pct)}, against ${pct(c.last_year_roi_pct)} for last year's plan.`);
+  }
+}
+async function runCalendar() {
+  spot('retailer'); light(['ret', 'bq']); $('cal').classList.add('ff'); st('r', 'Live at checkout', 'live'); st('b', 'Live in 10 stores', 'live'); field('g-price', '$4.49 in 10 stores', 'pos');
+  cap('3 · Run', "Nov 2–15: Harbor Market's pricing applies $1 off in the 10 end-cap stores. Every store scan lands in BigQuery.");
+  for (let d = 2; d <= 15; d++) { if (phase !== 'run') break; $('today').textContent = `Nov ${d}, 2026`; await wait(110); }
+  $('cal').classList.remove('ff'); field('g-price', '$5.49');
+}
+
+function live(request) {
+  reset(); busy(true); startTimer(); delete document.body.dataset.done;
+  $('modetag').textContent = '● LIVE · Gemini + BigQuery'; $('modetag').className = 'tag live';
+  const es = new EventSource(`api/run?request=${encodeURIComponent(request)}${P.get('record') === '1' ? '&record=1' : ''}`);
+  es.onmessage = (m) => {
+    const e = JSON.parse(m.data);
+    if (e.kind === 'await-approval') {
+      const wire = () => { const b = $('approve'); if (!b) return setTimeout(wire, 150); b.onclick = async () => { b.disabled = true; b.textContent = 'Approved ✓'; await fetch('api/approve', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); }; b.dataset.ready = '1'; };
+      wire(); return;
+    }
+    if (e.kind === 'error') { log('Error', 'b-user', esc(e.error)); es.close(); busy(false); clearInterval(timer); return; }
+    onEvent(e); direct(e);
+    if (e.kind === 'done') { es.close(); busy(false); if (P.get('launch') === '1') setTimeout(() => outro(lastResult), FILM ? 2600 : 3500); }
+  };
+  es.onerror = () => { es.close(); busy(false); clearInterval(timer); };
+}
+$('ask').onsubmit = (ev) => { ev.preventDefault(); const t = $('ask-in').value.trim() || DEFAULT_REQ; $('ask-in').value = ''; if (window.STATIC) return; live(t); };
+
+// replay of the recorded live run, at its real timing, with the launch scenes around it
+async function replay(run) {
+  busy(true); $('skip').style.display = '';
+  await intro();
+  reset();
+  $('modetag').textContent = 'Replay of a live run · real timing'; $('modetag').className = 'tag';
+  const req = run.events.find((x) => x.kind === 'chat' && x.from === 'user')?.text || DEFAULT_REQ;
+  spot('brand');
+  for (let i = 0; i <= req.length; i += 2) { $('ask-in').value = req.slice(0, i); await wait(20); }
+  await wait(300); $('ask-in').value = ''; startTimer();
+  const start = Date.now(); const base = run.events[0]?.t_ms || 0;
+  for (const e of run.events) {
+    const w = (e.t_ms - base) - (Date.now() - start); if (w > 0) await wait(w);
+    if (e.kind === 'chat' && e.from === 'user' && state.asked) { const b = $('approve'); if (b) { b.style.boxShadow = '0 0 0 5px #a8c7fa'; await wait(350); b.disabled = true; b.textContent = 'Approved ✓'; } }
+    onEvent(e); direct(e);
+  }
+  await wait(3000); await outro(lastResult); $('launch').classList.remove('on');
+  busy(false);
+}
+function busy(b) { $('replay').disabled = b; $('ask-go').disabled = b; }
+async function getRecorded() { if (window.RECORDED) return window.RECORDED; const r = await fetch('api/replay'); if (!r.ok) throw new Error('No recorded run yet'); return r.json(); }
+$('replay').onclick = async () => { try { await replay(await getRecorded()); } catch (e) { log('Error', 'b-user', esc(e.message)); busy(false); } };
+reset();
+if (window.STATIC) $('ask').style.opacity = .6;
+if (P.get('autoplay') === '1') $('replay').click();
+else if (P.get('launch') === '1') intro();
+else document.body.dataset.stage = '1';
+</script>
+</body>
+</html>

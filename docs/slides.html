@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPG White Space Map</title>
+<meta name="claude:search" content="An interactive map of the CPG value chain in ten stages, from consumer insight to promotion ROI. Clicking a stage shows what it is, its software market size, who owns it, recent funding rounds and how its white-space score was built, as bar charts. It also explains why few companies build in the trade-promotion loop. Styled in Google's design language: Google Sans, the four Google colours, rounded tonal cards.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a strategy pre-read on one vertical, CPG, for colleagues
+   IDEA a consultant's value-chain heat map you can click into, stage by stage
+   PICTURE ten process stations coloured by white-space score; a drill-down panel of charts for the selected stage
+   COLOUR AuxoAI brand: white and mint ground, deep green-black ink, brand green for white space, orange accent for selection and the loop
+   TYPE Inter 800 display + Inter text (AuxoAI's face)
+   LAYOUT laptop: title band, station row, drill-down panel in three columns; phone: stations stack, panel in one column */
+/* Google theme tokens: Material 3 surfaces + the four Google brand colours
+   blue = action/selection, green = white space/opportunity, yellow = partly open, red = the problem */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1f1f1f);--ink:light-dark(#1f1f1f,#e3e3e3);--mute:light-dark(#5e5e5e,#a8abb0);--panel:light-dark(#f8fafd,#28292a);--rule:light-dark(#e1e3e1,#3c4043);
+--gB:#4285f4;--gR:#ea4335;--gY:#fbbc04;--gG:#34a853;
+--g:light-dark(#1e8e3e,#6dd58c);--gd:light-dark(#146c2e,#6dd58c);--gs:light-dark(#a8dab5,#2d5a3a);
+--or:light-dark(#0b57d0,#a8c7fa);--ors:light-dark(#d3e3fd,#0842a0);--ort:light-dark(#0b57d0,#a8c7fa);
+--red:light-dark(#b3261e,#f2b8b5);--redc:light-dark(#fce8e6,#5c1a16);--yel:light-dark(#8a5a00,#fdd663);--yelc:light-dark(#fef7e0,#4a3a00);
+--ws:light-dark(#e6f4ea,#0f3d1f);--wsb:light-dark(#34a853,#6dd58c);--po:light-dark(#fef7e0,#3a3000);--pob:light-dark(#fbbc04,#fdd663);--cr:light-dark(#f1f3f4,#2a2b2e);--crb:light-dark(#c4c7c5,#5f6368);--track:light-dark(#eef0f2,#3c4043);
+--fd:"Google Sans","Google Sans Text",Roboto,system-ui,sans-serif;--ft:"Google Sans Text","Google Sans",Roboto,system-ui,sans-serif;
+--r-s:12px;--r-m:16px;--r-l:24px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ft);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--fd);letter-spacing:-.01em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4vw,44px);font-weight:600}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:600;margin-bottom:12px}
+h3{font-size:18px;font-weight:700;margin-bottom:10px}
+p{margin:0 0 12px;max-width:74ch}
+.band{padding-block:clamp(26px,4vw,48px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--bg);color:var(--ink);padding-bottom:8px}
+.top p{color:var(--mute);margin-top:10px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:14px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid var(--rule)}
+.cta{display:inline-flex;align-items:center;gap:10px;margin-top:0;color:var(--or);font-weight:500;font-size:15px}
+.cta .dot{position:relative;width:10px;height:10px;border-radius:50%;background:var(--or);flex:none}
+.cta .dot::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--or);opacity:0;animation:pulse 2s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){.cta .dot::after{animation:none}}
+.mapband{background:var(--bg);padding-top:4px}
+.phase{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;font-size:13px;font-weight:500;color:var(--mute);margin-bottom:8px}
+.phase div{border-bottom:1px solid var(--crb);padding-bottom:6px}
+.chain{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px}
+.st{border-radius:8px;padding:12px 11px 11px;min-height:150px;display:flex;flex-direction:column;gap:6px;cursor:pointer;border:1px solid var(--crb);border-top-width:4px;text-align:left;font:inherit;color:var(--ink);transition:transform .15s ease,box-shadow .15s ease}
+.st:hover{transform:translateY(-2px);box-shadow:none}
+.st:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+.st[aria-pressed=true]{outline:2px solid var(--or);outline-offset:2px;box-shadow:none}
+.st .no{font-size:13px;font-weight:600;color:var(--mute)}
+.st .nm{font-weight:700;font-size:15px;line-height:1.2}
+.st .sc{margin-top:auto;font-size:13px;font-weight:500;color:var(--mute)}
+.st .sc b{font-size:20px;font-weight:600;color:var(--ink)}
+.st.w5 .sc b{color:var(--gd)}
+.st .vd{font-size:12px;font-weight:700;line-height:1.2}
+.verd{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;border:1px solid var(--rule);border-left:5px solid;border-radius:10px;padding:14px 18px;margin-bottom:18px;font-size:16px}
+.verd .vk{font-weight:600;white-space:nowrap}
+.pick{margin-top:14px;font-size:15px;color:var(--ink);max-width:80ch}
+.pick b{color:var(--gd)}
+.lede2{font-size:18px;max-width:80ch;margin-bottom:8px}
+.sh{font-size:20px;margin:28px 0 12px;color:var(--gd)}
+.x3,.x4{display:grid;gap:14px}
+.x3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.x4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.xc{background:var(--panel);border:1px solid var(--rule);border-top:3px solid var(--wsb);border-radius:10px;padding:14px 16px}
+.xc b{display:block;font-size:16px;margin-bottom:6px;line-height:1.25}
+.xc span{font-size:15px;color:var(--mute)}
+.now{margin-top:14px;border-left:4px solid var(--or);padding:6px 0 6px 14px;max-width:none;background:var(--ors);border-radius:0 8px 8px 0}
+.tiers{display:grid;gap:10px}
+.tier{display:grid;grid-template-columns:9em minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:center;border-bottom:1px solid var(--rule);padding:8px 0}
+.tn{font-size:clamp(24px,2.6vw,30px);font-weight:600;color:var(--gd);white-space:nowrap;letter-spacing:-.02em}
+.tb b{display:block}
+.tb span{font-size:14px;color:var(--mute)}
+.tw2{height:16px;background:var(--track);border-radius:4px;overflow:hidden}
+.tw2 i{display:block;height:100%;background:var(--g);min-width:4px;border-radius:4px}
+.risk{margin-top:20px;font-size:15px;background:var(--cr);border:1px solid var(--rule);border-radius:10px;padding:12px 16px}
+@media(max-width:1000px){.x3,.x4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.x3,.x4{grid-template-columns:minmax(0,1fr)}.tier{grid-template-columns:minmax(0,1fr)}.tier{gap:6px}}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.kp div{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.kp span{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.kp b{display:block;font-size:clamp(22px,2.4vw,28px);font-weight:600;color:var(--gd);letter-spacing:-.02em;line-height:1.15;margin:4px 0 2px}
+.kp b.sm{font-size:clamp(17px,1.8vw,20px);color:var(--ink);padding:4px 0}
+.kp em{font-style:normal;font-size:13px;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cr{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr) 5.6em;gap:8px;align-items:center;font-size:13px;padding:3px 4px;border-radius:6px}
+.cr .cn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.cr .ct{height:10px;background:var(--track);border-radius:3px;overflow:hidden}
+.cr .ct i{display:block;height:100%;background:var(--crb)}
+.cr b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600;color:var(--mute)}
+.cr.on{background:var(--ors)}
+.cr.on .cn,.cr.on b{color:var(--ink);font-weight:700}
+.cr.on .ct i{background:var(--or)}
+@media(max-width:900px){.kp{grid-template-columns:repeat(2,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.cr{grid-template-columns:minmax(0,8em) minmax(0,1fr) 5em}}
+.vbox{background:var(--ws);border:1px solid var(--pob);border-left:1px solid var(--pob);border-radius:8px;padding:clamp(18px,2.4vw,28px);margin-top:6px}
+.vh{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:12px}
+.vbadge{color:var(--gd);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.vtitle{font-size:clamp(20px,2.2vw,26px);font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.vbox p{font-size:16px;max-width:86ch}
+.vmap{display:grid;gap:8px;margin:14px 0}
+.vr{display:grid;grid-template-columns:minmax(0,15em) 2em minmax(0,1fr);gap:10px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:10px 14px;font-size:15px}
+.vb{color:var(--mute);font-weight:600}
+.va{color:var(--or);font-weight:600;text-align:center}
+.vg{font-weight:600}
+.vfoot{margin:0!important}
+@media(max-width:640px){.vr{grid-template-columns:minmax(0,1fr)}.va{display:none}.vb::after{content:" →";color:var(--or)}}
+.mbox{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:clamp(18px,2.4vw,28px)}
+.mnum{font-size:clamp(44px,6vw,68px);font-weight:600;color:var(--gd);letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.mnum small{display:block;font-size:16px;font-weight:600;color:var(--mute);letter-spacing:0;margin-top:6px}
+.mtxt b{display:block;font-size:clamp(17px,1.8vw,20px);line-height:1.3;margin-bottom:12px}
+.chainx{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.chainx span{background:var(--bg);border:1px solid var(--rule);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+.chainx span:last-child{background:var(--ws);border-color:var(--wsb);color:var(--gd)}
+.chainx i{font-style:normal;color:var(--or);font-weight:600}
+@media(max-width:640px){.mbox{grid-template-columns:minmax(0,1fr)}}
+.mission{margin-top:18px!important;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:clamp(18px,2.4vw,28px);margin:6px 0 8px}
+.mq blockquote{margin:6px 0 0;font-size:clamp(20px,2.2vw,26px);font-weight:700;line-height:1.25;letter-spacing:-.01em;color:var(--gd)}
+.mapp{font-size:16px;border-left:3px solid var(--or);padding-left:18px}
+.cc{display:grid;gap:6px}
+.ccr{display:grid;grid-template-columns:minmax(0,12em) minmax(0,11em) minmax(0,1fr) 6.5em;grid-template-areas:"s p b v" "w w w w";gap:4px 12px;align-items:center;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+.ccr.top{background:var(--ws);border-color:var(--pob)}
+.cs{grid-area:s;font-weight:700}
+.cp{grid-area:p;font-size:13px;color:var(--mute)}
+.cb{grid-area:b;height:12px;background:var(--track);border-radius:4px;overflow:hidden}
+.cb i{display:block;height:100%;background:var(--g);border-radius:4px}
+.ccr:not(.top) .cb i{background:var(--pob)}
+.cv{grid-area:v;font-size:13px;font-weight:700;text-align:right;white-space:nowrap}
+.cw{grid-area:w;font-size:14px;color:var(--mute)}
+.cverd{margin:12px 0 4px;font-size:16px;max-width:none}
+.cverd b{color:var(--gd)}
+@media(max-width:760px){.mission{grid-template-columns:minmax(0,1fr)}.ccr{grid-template-columns:minmax(0,1fr) 6.5em;grid-template-areas:"s v" "p p" "b b" "w w"}}
+.pickc{margin-top:18px;background:var(--ws);border:1px solid var(--pob);border-radius:8px;padding:18px 20px}
+.pk-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.pk-t{font-size:clamp(18px,2vw,22px);font-weight:600;letter-spacing:-.01em}
+.pk-steps{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:stretch}
+.pk{display:flex;gap:12px;align-items:flex-start;background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:12px 14px}
+.pkn{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--wsb);color:#fff;font-weight:600;font-size:15px}
+.pk b{display:block;font-size:15px;line-height:1.25}
+.pk span:not(.pkn){display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.pka{font-style:normal;color:var(--or);font-weight:600;align-self:center}
+.howto{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--rule)}
+.hw-l b{display:block;font-size:15px;margin-bottom:2px}
+.hw-l>span{font-size:15px;color:var(--mute)}
+.fac{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fac span{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--rule)}
+.hw-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}
+.lg2{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.lg2 i{width:18px;height:16px;border-radius:4px;border:1px solid var(--rule)}
+.lg2 em{font-style:normal;font-weight:400;color:var(--mute);font-size:13px;white-space:nowrap}
+.mapband .cta{margin:0 0 14px}
+@media(max-width:800px){.pk-steps{grid-template-columns:minmax(0,1fr)}.pka{transform:rotate(90deg);justify-self:center}.howto{grid-template-columns:minmax(0,1fr)}}
+.key{font-size:14px;color:var(--mute);margin:14px 0 0;max-width:none}
+.kd{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 10px;vertical-align:0}
+.verdict-s{position:relative;font-size:18px;line-height:1.6;max-width:none;margin:22px 0 0;padding:28px 32px;background:var(--ws);border:1px solid var(--pob);border-left:1px solid var(--pob);border-radius:8px;box-shadow:none}
+.verdict-s .vlab{display:block;color:var(--gd);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin-bottom:10px}
+.verdict-s .vhead{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:-.02em;line-height:1.15;color:var(--gd);margin-bottom:8px}
+.loop{grid-column:6/11;border:2px dashed var(--or);border-top:0;border-radius:0 0 10px 10px;height:14px}
+.loopl{grid-column:6/11;text-align:center;color:var(--or);font-weight:700;font-size:14px;padding-top:4px}
+.panel{background:var(--panel);border-bottom:1px solid var(--rule)}
+.ph{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.ph .tag{font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;white-space:nowrap}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.box{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:18px}
+.box p{font-size:15px}
+.big{font-size:clamp(30px,3.4vw,40px);font-weight:600;color:var(--gd);line-height:1.05;color:var(--gd);letter-spacing:-.02em}
+.cap{font-size:14px;color:var(--mute)}
+.br{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.br .t{height:14px;background:var(--track);border-radius:3px;overflow:hidden}
+.br .t i{display:block;height:100%;background:var(--g)}
+.br .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;border-top:2px solid var(--ink);margin-top:8px;padding-top:8px;font-weight:700}
+.rg{padding:6px 0;border-bottom:1px solid var(--rule)}
+.rg .lab{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.rg .lab b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rg .t{position:relative;height:12px;background:var(--track);border-radius:3px;margin-top:4px}
+.rg .t i{position:absolute;top:0;bottom:0;background:var(--g);border-radius:3px;min-width:4px}
+.rg .t i.lo{background:var(--gd)}
+.stk{display:flex;height:34px;border-radius:4px;overflow:hidden;margin:6px 0}
+.stk div{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}
+.lg{list-style:none;padding:0;margin:0}
+.lg li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.lg i{width:12px;height:12px;border-radius:2px}
+.lg b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp{margin-bottom:10px}
+.grp h4{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.chip{display:inline-block;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--panel);border:1px solid var(--rule);margin:0 4px 4px 0}
+.nd{font-size:13px;color:var(--ort);font-weight:600;margin-top:6px}
+.fd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:14px}
+.fd .t{grid-column:1/-1;height:10px;background:var(--track);border-radius:3px;overflow:hidden}
+.fd .t i{display:block;height:100%;background:var(--or);opacity:.8}
+.fd b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.ma{font-size:14px;margin-top:10px}
+.ma li{margin-bottom:4px}
+.src{font-size:13px;color:var(--mute);margin-top:14px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:10px}
+.wc h3{display:flex;gap:10px;align-items:baseline}
+.wc ol{margin:0;padding-left:20px}
+.wc li{margin-bottom:10px;font-size:15px}
+.wc li b{display:block}
+.turn{margin-top:22px;border-left:4px solid var(--or);padding:4px 0 4px 16px}
+.ring{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:8px}
+.ring div{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px;position:relative}
+.ring div::after{content:"→";position:absolute;right:-12px;top:14px;color:var(--or);font-weight:600}
+.ring div:last-child::after{content:"↺";right:8px}
+.ring b{display:block;font-size:16px;margin-bottom:4px}
+.ring span{display:block;font-size:14px}
+.ring em{display:block;font-style:normal;font-size:13px;color:var(--gd);margin-top:6px;font-weight:600}
+.tw{overflow-x:auto;border-top:2px solid var(--ink);margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;padding:10px 8px;border-bottom:1px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{font-weight:700}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:1000px){.chain,.phase{grid-template-columns:repeat(5,minmax(0,1fr))}.loop,.loopl,.phase{display:none}.grid3,.why{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ring{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.chain{grid-template-columns:minmax(0,1fr)}.st{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.st .vd{flex-basis:100%;padding-left:1.4em}.st .nm{flex:1}.st .sc{margin:0}.grid3,.why,.ring{grid-template-columns:minmax(0,1fr)}.ring div::after{display:none}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;font-weight:400}.stack td:first-child{font-weight:700}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mute);font-weight:400}}
+
+/* landing-page parts: one idea per screen */
+html{scroll-snap-type:y proximity}
+.part{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:clamp(72px,12vh,140px);scroll-snap-align:start;border-top:1px solid var(--rule)}
+.part>.wrap{width:100%}
+.p1{border-top:0}
+.p1 h1{font-size:clamp(36px,5.6vw,68px);margin-bottom:clamp(32px,6vh,64px)}
+.p2{background:var(--panel)}
+.part h2{font-size:clamp(28px,3.4vw,40px);font-weight:600;margin-bottom:clamp(24px,4vh,40px)}
+.part .h2b{margin-top:clamp(56px,9vh,96px)}
+.part .note{margin-top:16px}
+.p2 .verdict-s{margin-top:clamp(36px,6vh,64px)}
+/* stage popup: horizontal carousel of all stages */
+#sd{width:min(1180px,calc(100vw - 32px));height:min(860px,calc(100svh - 32px));max-width:none;max-height:none;padding:0;border:1px solid var(--rule);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28);overflow:hidden}
+#sd[open]{display:flex;flex-direction:column}
+#sd::backdrop{background:rgba(32,33,36,.55)}
+.sd-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.sd-dots{display:flex;gap:6px;flex:1;justify-content:center;flex-wrap:wrap}
+.sd-dots button{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--mute);font:500 12px/1 var(--fd);cursor:pointer;padding:0}
+.sd-dots button[aria-current=true]{background:var(--gB,#1a73e8);border-color:transparent;color:#fff}
+.sd-count{font:500 14px/1 var(--fd);color:var(--mute);white-space:nowrap}
+.sd-nav,.sd-x{width:40px;height:40px;border-radius:50%;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font-size:24px;line-height:1;cursor:pointer;flex:none}
+.sd-nav:hover,.sd-x:hover,.sd-dots button:hover{background:var(--panel)}
+.sd-nav:disabled{opacity:.35;cursor:default}
+.sd-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:thin}
+.sd-track:focus{outline:none}
+.sd-slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;padding:clamp(20px,3vw,36px)}
+@media(max-width:640px){.sd-dots{display:none}.sd-count{flex:1;text-align:center}}
+@media (max-width:700px){.part{min-height:auto;padding-block:64px}html{scroll-snap-type:none}}
+
+/* ================= Google theme layer ================= */
+/* type: Google Sans for display + numbers, Google Sans Text for reading */
+.st,.kp b,.big,.mnum,.tn,.hstats b,.cv,.vtitle,.pk-t,.verdict-s .vhead,.mq blockquote,.cs,.vd,.tag,.vbadge,.vlab,th{font-family:var(--fd)}
+h1{font-weight:500;letter-spacing:-.025em}
+h2,.part h2{font-weight:500;letter-spacing:-.015em}
+h3{font-weight:500;font-size:18px}
+
+/* slide kicker: coloured dot + number, Google-style label */
+.kicker{display:inline-flex;align-items:center;gap:10px;font:500 14px/1 var(--fd);color:var(--mute);margin-bottom:20px;letter-spacing:.01em}
+.kicker i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--gB))}
+.kicker b{font-weight:500;color:var(--c,var(--gB))}
+.k-b{--c:var(--gB)}.k-r{--c:var(--gR)}.k-y{--c:#e3a008}.k-g{--c:var(--gG)}
+.part h2 em,.hero h1 em{font-style:normal}
+.lead{font-size:clamp(17px,1.4vw,19px);color:var(--mute);max-width:70ch;margin:-12px 0 28px}
+
+/* slide surfaces */
+.part{border-top:0}
+.p2,.p3,.p5{background:var(--panel)}
+.p4,.p6{background:var(--bg)}
+
+/* ---------- slide 1: hero ---------- */
+.hero{position:relative;overflow:hidden;background:var(--bg)}
+.hero .wrap{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start}
+.gbar{display:flex;gap:6px;margin-bottom:28px}.gbar i{width:36px;height:6px;border-radius:3px}
+.gbar i:nth-child(1){background:var(--gB)}.gbar i:nth-child(2){background:var(--gR)}.gbar i:nth-child(3){background:var(--gY)}.gbar i:nth-child(4){background:var(--gG)}
+.eyebrow b{font-weight:700}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font:500 14px/1 var(--fd);color:var(--or);background:var(--ors);padding:9px 16px;border-radius:99px;margin-bottom:24px}
+.hero h1{max-width:18ch;font-size:clamp(40px,5.6vw,72px);line-height:1.04;margin-bottom:clamp(32px,5vh,56px)}
+/* the highlight: green marker behind the key phrase, like a Google Docs highlight */
+.hl-mark{color:var(--gd);font-weight:700;background:linear-gradient(transparent 58%,light-dark(#c4eed0,#0f5223) 58% 92%,transparent 92%);padding:0 .08em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;width:100%;max-width:1120px}
+.hq{border-radius:var(--r-l);padding:clamp(22px,2.6vw,32px);background:var(--panel);border:1px solid var(--rule);position:relative}
+.hq .cap{display:flex;align-items:center;gap:8px;font:500 13px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.hq .cap .gq{display:inline-flex;gap:3px}.hq .cap .gq i{width:6px;height:6px;border-radius:50%}
+.hq .cap .gq i:nth-child(1){background:var(--gB)}.hq .cap .gq i:nth-child(2){background:var(--gR)}.hq .cap .gq i:nth-child(3){background:var(--gY)}.hq .cap .gq i:nth-child(4){background:var(--gG)}
+.hq blockquote{margin:16px 0 0;font:400 clamp(22px,2.3vw,30px)/1.32 var(--fd);letter-spacing:-.01em;color:var(--ink)}
+.hq blockquote strong{font-weight:500;color:var(--or)}
+.happ{margin:0;border-radius:var(--r-l);padding:clamp(22px,2.6vw,32px);background:var(--ors);color:light-dark(#041e49,#d3e3fd);font-size:17px;line-height:1.6;max-width:none;display:flex;flex-direction:column;gap:14px}
+.happ .tagp{align-self:flex-start;font:500 13px/1 var(--fd);background:var(--or);color:light-dark(#fff,#062e6f);padding:8px 14px;border-radius:99px}
+.happ mark{background:none;color:inherit;font-weight:700;border-bottom:2px solid var(--gR)}
+.happ strong{font-weight:700;color:light-dark(#0b57d0,#ffffff)}
+.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:100%;max-width:1120px;margin-top:20px;border-top:0;padding-top:0}
+.hstats div{border-radius:var(--r-l);padding:22px 24px;background:var(--bg);border:1px solid var(--rule);position:relative;overflow:hidden}
+.hstats div+div{border-left:1px solid var(--rule);padding-left:24px}
+.hstats div::before{content:"";position:absolute;left:24px;top:0;width:40px;height:4px;border-radius:0 0 4px 4px;background:var(--c)}
+.hstats b{font-size:clamp(34px,3.8vw,48px);font-weight:500;letter-spacing:-.02em;line-height:1;color:var(--c2)}
+.hstats span{display:block;margin-top:12px;font-size:15px;line-height:1.4;color:var(--mute)}
+.hero .happ{margin:0;color:light-dark(#041e49,#d3e3fd)}
+.hs-b{--c:var(--gB);--c2:var(--or)}.hs-r{--c:var(--gR);--c2:var(--red)}
+.hstats .hs-g{--c:var(--gG);--c2:var(--gd);background:var(--ws);border-color:light-dark(#c4eed0,#1e5a32)}
+.hstats .hs-g span{color:var(--gd);font-weight:500}
+.scue{display:inline-flex;align-items:center;gap:8px;margin-top:clamp(32px,5vh,48px);font:500 15px/1 var(--fd);color:light-dark(#fff,#062e6f);background:var(--or);padding:14px 24px;border-radius:99px;text-decoration:none;transition:box-shadow .2s ease,transform .2s ease}
+.scue:hover{text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.2),0 4px 8px rgba(11,87,208,.25);transform:translateY(-1px)}
+.scue:focus-visible{outline:3px solid var(--ors);outline-offset:3px}
+@media (max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.hstats{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+/* ---------- slide 2: value-chain map ---------- */
+.cta{color:var(--or);font-family:var(--fd)}
+.mapband .cta{background:var(--bg);border:1px solid var(--rule);padding:10px 18px 10px 16px;border-radius:99px}
+.phase{font-family:var(--fd);font-size:13px}
+.phase div{border-bottom:2px solid var(--rule)}
+.st{position:relative;border-radius:var(--r-m);border:1px solid var(--rule);border-top-width:1px;padding:18px 12px 12px;min-height:168px;overflow:hidden;transition:transform .15s ease,box-shadow .2s ease,border-color .2s ease}
+.st::before{content:"";position:absolute;left:12px;right:12px;top:0;height:5px;border-radius:0 0 5px 5px;background:var(--c,var(--crb))}
+.st:hover{transform:translateY(-2px);box-shadow:0 1px 2px rgba(60,64,67,.2),0 2px 6px rgba(60,64,67,.12)}
+.st[aria-pressed=true]{outline:2px solid var(--or);outline-offset:2px;border-color:var(--or);box-shadow:0 1px 3px rgba(11,87,208,.2),0 4px 10px rgba(11,87,208,.15)}
+.st .no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid var(--rule);font-size:12px;font-weight:500;color:var(--mute)}
+.st .nm{font-weight:500;font-size:15px}
+.st .sc b{font-weight:500;font-size:22px}
+.st.w3 .sc b{color:var(--yel)}
+.st .vd{font-weight:500}
+.loop{border-color:var(--or);border-radius:0 0 var(--r-m) var(--r-m)}
+.loopl{font-family:var(--fd);font-weight:500}
+.kd{border-radius:50%}
+.verdict-s{border-radius:var(--r-l);border:0;background:var(--ws);padding:clamp(24px,3vw,36px) clamp(24px,3vw,40px);color:light-dark(#0d3a1b,#c4eed0)}
+.verdict-s .vlab{display:inline-block;font-family:var(--fd);font-weight:500;letter-spacing:.06em;color:light-dark(#fff,#0d3a1b);background:var(--wsb);padding:7px 14px;border-radius:99px;margin-bottom:14px}
+.verdict-s .vhead{font-family:var(--fd);font-weight:500;color:var(--gd);font-size:clamp(26px,3vw,36px);margin-bottom:12px}
+
+/* drill-down panel */
+.panel{background:var(--bg);border-top:1px solid var(--rule)}
+.ph .tag{font-weight:500;padding:8px 16px}
+.verd{border-radius:var(--r-m);border:0;border-left:0;padding:16px 20px;position:relative;padding-left:26px}
+.verd .vk{font-family:var(--fd);font-weight:500}
+.kp div{border-radius:var(--r-m);background:var(--panel);border:0}
+.kp span{font-family:var(--fd);font-weight:500}
+.kp b{font-weight:500}
+.box{border-radius:var(--r-l);border:1px solid var(--rule)}
+.br .t,.tw2,.cb,.ct{border-radius:99px}.br .t i,.cb i{border-radius:99px}
+.stk{border-radius:var(--r-s)}
+.chip{background:var(--ors);border:0;color:light-dark(#041e49,#d3e3fd);font-weight:500;padding:5px 12px}
+
+/* ---------- slide 3: strategy verdict ---------- */
+.vbox{border-radius:var(--r-l);border:0;background:var(--panel);padding:clamp(24px,3vw,40px)}
+.vbadge{display:inline-block;color:light-dark(#fff,#0d3a1b);background:var(--wsb);padding:7px 14px;border-radius:99px;font-family:var(--fd);font-weight:500;letter-spacing:.06em}
+.vbox p{font-size:17px;line-height:1.65}
+.vmap{gap:12px;margin-top:22px}
+.vr{border-radius:var(--r-m);border:1px solid var(--rule);padding:16px 20px;grid-template-columns:minmax(0,16em) 2.4em minmax(0,1fr);font-size:16px}
+.vb{color:var(--red);font-weight:500;font-family:var(--fd)}
+.vb::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gR);margin-right:10px;vertical-align:1px}
+.va{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--ors);color:var(--or);font-size:15px}
+.vg{font-weight:400;color:var(--ink)}
+.vg::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gG);margin-right:10px;vertical-align:1px}
+
+/* ---------- slide 4: cloud consumption ---------- */
+.cc{gap:10px}
+.ccr{border-radius:var(--r-m);border:1px solid var(--rule);background:var(--bg);padding:14px 18px}
+.ccr.top{background:light-dark(#eef3fe,#1c2a44);border-color:light-dark(#a8c7fa,#3b5ca0)}
+.cs{font-family:var(--fd);font-weight:500}
+.cb{height:10px}
+.cb i{background:var(--gB)}
+.ccr:not(.top) .cb i{background:light-dark(#a8c7fa,#3b5ca0)}
+.ccr:last-child .cb i{background:var(--gY)}
+.cv{font-weight:500;color:var(--or)}
+.ccr:last-child .cv{color:var(--yel)}
+.cverd{margin-top:22px;background:var(--ors);border-radius:var(--r-m);padding:18px 22px;color:light-dark(#041e49,#d3e3fd)}
+.cverd b{color:var(--or)}
+
+/* ---------- slide 5: market and money ---------- */
+.mbox{border-radius:var(--r-l);border:0;background:var(--ws)}
+.mnum{font-family:var(--fd);font-weight:500;color:var(--gd)}
+.mtxt b{font-family:var(--fd);font-weight:500}
+.chainx span{border-radius:99px;font-weight:500;font-family:var(--fd)}
+.chainx span:nth-child(1){border-color:var(--gB);color:var(--or)}
+.chainx span:nth-child(3){border-color:var(--gR);color:var(--red);background:var(--redc)}
+.chainx span:last-child{background:var(--wsb);border-color:var(--wsb);color:light-dark(#fff,#0d3a1b)}
+.chainx i{color:var(--mute)}
+.tw{border-top:0;border-radius:var(--r-m);border:1px solid var(--rule);overflow:hidden;margin-top:0}
+th{background:var(--panel);font-weight:500;border-bottom:1px solid var(--rule);padding:14px 16px;color:var(--mute);font-size:14px}
+td{padding:14px 16px}
+td:first-child{font-weight:500;font-family:var(--fd)}
+tbody tr:last-child td{border-bottom:0}
+.risk{border-radius:var(--r-m);border:0;background:var(--redc);color:light-dark(#410e0b,#f9dedc);padding:16px 20px}
+.risk b{color:var(--red)}
+@media(max-width:640px){.stack td{padding-inline-start:7em}.tw{border-radius:var(--r-s)}}
+
+/* ---------- slide: who is losing money in stage 6 ---------- */
+.ltabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.ltabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 10px 10px;border-radius:var(--r-m);border:1px solid var(--rule);background:#fff;color:#3c4043;font:500 13px/1.2 var(--fd);cursor:pointer;transition:box-shadow .2s ease,border-color .2s ease}
+.ltabs button img{height:30px;max-width:100%;object-fit:contain}
+.ltabs button:hover{box-shadow:0 1px 2px rgba(60,64,67,.2),0 2px 6px rgba(60,64,67,.12)}
+.ltabs button[aria-selected=true]{border-color:var(--or);box-shadow:0 0 0 2px var(--or)}
+.lgrp{font:500 13px/1 var(--fd);color:var(--mute);letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px}
+@media (max-width:900px){.ltabs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:520px){.ltabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.lpan{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.lpan[hidden]{display:none}
+.lq{border-radius:var(--r-l);background:var(--panel);border:1px solid var(--rule);padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:18px}
+.lq .lprob{margin:0;font-size:clamp(17px,1.5vw,19px);line-height:1.5;color:var(--ink)}
+.lq .lprob b{color:var(--red);font-weight:600}
+.lq blockquote{margin:0;border-left:4px solid var(--or);padding-left:18px;font:400 clamp(20px,2vw,26px)/1.35 var(--fd);color:var(--ink)}
+.lq cite{font-style:normal;font-size:15px;color:var(--mute)}
+.lq cite b{color:var(--ink);font-weight:500}
+.lamt{border-radius:var(--r-l);background:var(--ws);padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;justify-content:center;gap:10px;color:light-dark(#0d3a1b,#c4eed0)}
+.lamt small{font:500 13px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase}
+.lamt b{font:500 clamp(40px,5vw,60px)/1 var(--fd);color:var(--gd);letter-spacing:-.02em}
+.ltot{margin-top:20px;font-size:17px;color:var(--ink)}
+.ltot b{color:var(--gd);font-weight:600}
+@media (max-width:900px){.lpan{grid-template-columns:minmax(0,1fr)}}
+.verdict-s .vwhy{margin:0 0 16px;font-size:18px;line-height:1.5}.verdict-s .chainx{margin-bottom:16px}.verdict-s .vfoot{margin:0;font-size:15px;line-height:1.6;color:var(--mute)}.verdict-s .vfoot b{font-weight:600;color:var(--gd)}
+.rv{position:relative;margin:4px 0 20px;padding:20px 22px 16px;background:var(--bg);border-radius:var(--r-l,16px);color:var(--ink)}
+.rv-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
+.rv-t{font:500 15px/1.3 var(--fd)}
+.rv-lg{display:flex;gap:16px;list-style:none;margin:0;padding:0;font-size:13px;color:var(--mute)}
+.rv-lg li{display:flex;align-items:center;gap:6px}.rv-lg i{width:12px;height:12px;border-radius:3px}
+.rv-d,.rv-b.rv-d{background:light-dark(#0b57d0,#669df6)}.rv-p2,.rv-b.rv-p{background:light-dark(#34a853,#34a853)}
+.rv-r{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:center;padding:10px 0;border-top:1px solid var(--rule);outline:none}
+.rv-r:hover .rv-b,.rv-r:focus .rv-b{filter:brightness(1.1)}
+.rv-n b{display:block;font:500 15px/1.25 var(--fd)}.rv-n small{display:block;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px}
+.rv-p{position:relative;height:22px;background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 25%)}.rv-r:has(.rv-b.rv-d){border-top-style:dashed}
+.rv-b{position:absolute;top:3px;height:16px;border-radius:4px}
+.rv-v{position:absolute;top:50%;transform:translateY(-50%);font:500 13px/1 var(--fd);white-space:nowrap;color:var(--ink)}
+.rv-ax{border-top:1px solid var(--mute);padding-top:6px}.rv-ax .rv-p{height:14px;background:none}
+.rv-ax span{position:absolute;transform:translateX(-50%);font-size:12px;color:var(--mute)}.rv-ax span:first-child{transform:none}.rv-ax span:last-child{transform:translateX(-100%)}
+.rv-tot{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-top:10px;padding-top:12px;border-top:1px solid var(--rule)}
+.rv-tot span{font:500 13px/1 var(--fd);color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.rv-tot b{font:500 clamp(24px,2.6vw,32px)/1 var(--fd);color:var(--gd)}.rv-tot small{font-size:13px;color:var(--mute)}
+.rv-tip{position:absolute;z-index:5;max-width:300px;padding:10px 12px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;pointer-events:none;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+@media(max-width:700px){.rv-r{grid-template-columns:minmax(0,1fr);gap:6px}.rv-ax>div:first-child{display:none}.rv-p{margin-right:64px}}
+.lp{margin-top:clamp(28px,5vh,48px);padding:clamp(22px,3vw,32px) clamp(22px,3vw,36px);background:var(--bg);border:1px solid var(--rule);border-radius:var(--r-l,16px)}
+.lp-lab{display:inline-block;font:500 12px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--or);background:var(--ors);padding:7px 12px;border-radius:99px;margin-bottom:12px}
+.lp-head{display:block;font:500 clamp(22px,2.4vw,30px)/1.2 var(--fd);letter-spacing:-.015em;margin-bottom:8px}
+.lp-sub{margin:0 0 20px;font-size:16px;line-height:1.5;color:var(--mute);max-width:90ch}
+.lp3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lp3>div{display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:var(--panel);border-radius:12px}
+.lp-s{font:500 12px/1 var(--fd);letter-spacing:.04em;color:var(--gd)}
+.lp3 b{font:500 17px/1.3 var(--fd)}.lp3 p{margin:0;font-size:14px;line-height:1.45;color:var(--mute)}
+.lp-calc{display:block;margin-top:4px;font:400 12.5px/1.45 var(--ft);color:var(--mute)}.lp3 em{margin-top:auto;padding-top:8px;font:500 15px/1.3 var(--fd);font-style:normal;color:var(--gd)}
+.lp3>div.lp-main{background:var(--ws);box-shadow:inset 0 0 0 2px var(--wsb)}.lp4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.lp4>div{display:flex;flex-direction:column;gap:6px;padding:18px 20px;background:var(--panel);border-radius:12px}.lp4>div.lp-main{background:var(--ws);box-shadow:inset 0 0 0 2px var(--wsb)}.lp4 b{font:500 17px/1.3 var(--fd)}.lp4 p{margin:0;font-size:14px;line-height:1.45;color:var(--mute)}.lp-g{margin-top:auto;padding-top:8px;font:500 12.5px/1.4 var(--fd);color:var(--or)}@media(max-width:1000px){.lp4{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.lp4{grid-template-columns:minmax(0,1fr)}}.lp-prob-t{margin:0 0 16px;font-size:16px;line-height:1.55;max-width:95ch}.lp-prob-t b{font-family:var(--fd);font-weight:500;color:var(--ink)}.lp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 24px}.lp-stats>div{padding:16px 18px;border-radius:12px;background:var(--redc)}.lp-stats b{display:block;font:500 clamp(26px,2.6vw,34px)/1 var(--fd);color:var(--red);margin-bottom:8px}.lp-stats span{font-size:13.5px;line-height:1.4;color:var(--ink)}@media(max-width:1000px){.lp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}.lp-cta{display:inline-block;margin-top:18px;font:500 15px/1.3 var(--fd);color:var(--or);text-decoration:none}.lp-cta:hover{text-decoration:underline}
+@media(max-width:900px){.lp3{grid-template-columns:minmax(0,1fr)}}
+#map,#losers,#cloud{background:var(--panel)}#verdict,#why,#market,#demo{background:var(--bg)}
+.dm-top{display:flex;flex-direction:column;gap:14px;margin:16px 0 16px}
+.dm-lh{font:600 14px/1 var(--fd);color:var(--mute);margin:0 0 10px}
+.dm-stack{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.dm-l{display:grid;grid-template-columns:4px minmax(0,1fr);gap:0 11px;align-items:start;background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:10px 12px 10px 0;overflow:hidden;position:relative}
+.dm-l>i{align-self:stretch;border-radius:0 3px 3px 0}
+.dm-l b{display:block;font:600 14.5px/1.25 var(--fd);color:var(--ink)}
+.dm-l span{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.dm-l em{display:inline-block;margin-top:6px;font:500 11px/1 var(--fd);font-style:normal;padding:4px 8px;border-radius:99px;white-space:nowrap}
+.dm-l em.y{background:light-dark(#e6f4ea,#0f3d1f);color:var(--gd)}.dm-l em.n{background:light-dark(#f1f3f4,#3c4043);color:var(--mute)}
+.dm-arrow{font-size:12px;color:var(--mute);padding-left:14px;line-height:1}
+.dm-l.dm-key{background:light-dark(#e6f4ea,#0f3d1f);border:2px solid #188038;box-shadow:0 0 0 3px light-dark(rgba(24,128,56,.12),rgba(109,213,140,.15))}
+.dm-l.dm-key b{font-size:15px;color:light-dark(#0d652d,#c4eed0)}.dm-l.dm-key span{color:light-dark(#1e4620,#c4eed0)}
+.dm-l.dm-key small{display:block;font:600 10.5px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:#188038;margin-bottom:4px}
+.dm-stack{align-items:stretch;margin-top:2px}
+.dm-vid{border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:#fff}
+.dm-vid video{display:block;width:100%;height:auto}
+.dm-vcap{font-size:12.5px;color:var(--mute);margin-top:6px}
+.dm-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:4px 0 14px}
+.dm-s{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.dm-s .dm-n{font:500 12.5px/1 var(--fd);color:var(--mute)}
+.dm-s .dm-v{font:600 20px/1.15 var(--fd)}
+.dm-s p{font-size:13px;color:var(--mute);margin:0;line-height:1.4}
+.dm-s .ok{color:var(--gd)}.dm-s .bad{color:light-dark(#b3261e,#f2b8b5)}
+.dm-run{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;font-size:13.5px;color:var(--mute);margin-bottom:10px}
+.dm-run b{color:var(--ink);font:600 15px/1 var(--fd);margin-right:4px}
+.dm-cta{display:inline-flex;align-items:center;gap:8px;background:light-dark(#0b57d0,#a8c7fa);color:light-dark(#fff,#062e6f);font:500 14.5px/1 var(--fd);padding:12px 20px;border-radius:99px;text-decoration:none;margin-left:auto}
+@media(max-width:1000px){.dm-stack{grid-template-columns:minmax(0,1fr)}.dm-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-cta{margin-left:0}}
+@media(max-width:560px){.dm-steps{grid-template-columns:minmax(0,1fr)}}
+
+#verdict .verdict-s{margin-top:8px}
+.lp-ex{margin:0 0 18px;padding:12px 16px;border-left:3px solid var(--rule);font-size:14.5px;line-height:1.5;color:var(--mute);max-width:95ch}.lp-ex b{color:var(--ink);font-weight:500}.lp-stats{grid-template-columns:repeat(3,minmax(0,1fr))!important}.lp-rev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center;padding:20px 24px;border-radius:12px;background:var(--ws)}.lp-rev-n b{display:block;font:500 clamp(36px,4vw,48px)/1 var(--fd);color:var(--gd)}.lp-rev-n span{display:block;margin-top:6px;font-size:13.5px;color:var(--gd);max-width:22ch}.lp-rev ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14.5px;color:var(--ink)}.lp-rev li b{display:inline-block;min-width:92px;font:500 15px/1.3 var(--fd);color:var(--gd)}.lp-rev li.lp-up{color:var(--mute)}.lp-rev li.lp-up b{color:var(--or)}@media(max-width:700px){.lp-rev{grid-template-columns:minmax(0,1fr)}.lp-stats{grid-template-columns:minmax(0,1fr)!important}}
+.lp-rev1 p{margin:0;font-size:16px;line-height:1.5;color:var(--gd);max-width:60ch}
+.lp-sol p{margin:0;font-size:16px;line-height:1.55;color:var(--ink);max-width:75ch}.lp-sol p b{font-family:var(--fd);font-weight:500;color:var(--gd)}.lp-sol .lp-sol-r{margin-top:8px;font-size:14.5px;color:var(--gd)}.lp-rev1{margin-top:4px}
+.lp-pct{display:inline-block;margin-top:10px;padding:5px 10px;border-radius:99px;background:var(--bg);font:500 12.5px/1.3 var(--fd);font-style:normal;color:var(--gd);max-width:24ch}
+/* next-slide cue on every slide (same text link as "See the full market sizing") */
+html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.scue-n{display:inline-block;align-self:flex-start;margin-top:clamp(28px,5vh,44px);font:500 16px/1.3 var(--fd);color:var(--or);text-decoration:none}
+.scue-n:hover{text-decoration:underline}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top part p1 hero">
+<div class="wrap">
+<div class="gbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<span class="eyebrow"><span>Google strategy by <b>AuxoAI</b> · CPG vertical</span></span>
+<h1>CPG value chain: where the <span class="hl-mark">white space</span> is</h1>
+<div class="hgrid">
+<div class="hq">
+<span class="cap"><span class="gq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Google's mission</span>
+<blockquote>"To <strong>organize the world's information</strong> and make it <strong>universally accessible and useful</strong>."</blockquote>
+</div>
+<p class="happ"><span class="tagp">Applied to CPG</span><span>Trade-promotion data sits <mark>scattered across retailer portals, ERP systems and spreadsheets</mark>. Organizing it on Google Cloud lets brands <strong>finally see what their spend returns.</strong></span></p>
+</div>
+<div class="hstats">
+<div class="hs-b"><b>$500B+</b><span>trade-promotion spend a year</span></div>
+<div class="hs-r"><b>59%</b><span>of promotions don't pay back: ~$300B a year</span></div>
+<div class="hs-g"><b>~$20B</b><span>a year of Google Cloud and Gemini revenue from an agentic trade-promotion protocol</span></div>
+</div>
+<a class="scue" href="#map">See the value chain ↓</a>
+</div>
+</header>
+<section class="band mapband part p2" id="map">
+<div class="wrap">
+<span class="kicker k-b"><i></i><b>01</b>The value chain</span>
+<h2>Ten stages of CPG, scored for white space</h2>
+<div class="cta"><span class="dot"></span>Click any stage to see its market size, owners, funding and score</div>
+<div class="phase"><div style="grid-column:span 3">Make the product</div><div style="grid-column:span 2">Plan and move it</div><div style="grid-column:span 3">Sell it through retailers</div><div style="grid-column:span 2">Get paid and learn</div></div>
+<div class="chain" id="chain"></div>
+<div class="chain" aria-hidden="true"><div class="loop"></div></div>
+<div class="chain" aria-hidden="true"><div class="loopl">Trade-promotion money loop</div></div>
+<p class="key">Each stage is scored 1–5 on problem size, solution gap and funding gap; the average is its white-space score. <span class="kd" style="background:var(--wsb)"></span>White space 4.0+ <span class="kd" style="background:var(--pob)"></span>Partly open 3.0–3.9 <span class="kd" style="background:var(--crb)"></span>Crowded under 3.0</p>
+<div class="lp">
+<span class="lp-lab">Where to play</span>
+<span class="lp-head">Own the trade-promotion loop</span>
+<p class="lp-prob-t"><b>The problem:</b> brands pay retailers $500B+ a year to run promotions, but can't check what they paid for or whether it worked. The brand and the retailer each keep their own version of every deal. The retailer then takes the money back by deducting it from the brand's invoices, using its own codes. So the brand can't verify the bill, and can't tell which promotions made money.</p>
+<p class="lp-ex"><b>Example:</b> a brand agrees a two-week "$2 off" deal with a retailer. The retailer runs it, then deducts $1.2M from the brand's invoices. The brand can't easily check whether the deal ran as agreed, whether $1.2M is right, or whether it sold any extra product.</p>
+<div class="lp-stats">
+<div><b>$500B+</b><span>trade spend a year, ~20% of CPG revenue</span></div>
+<div><b>59%</b><span>of promotions don't pay back: ~$300B a year</span></div>
+<div><b>5–15%</b><span>of sales taken back by retailers as deductions</span></div>
+</div>
+<div class="lp-rev lp-rev1"><div class="lp-rev-n"><b>~$20B</b><span>a year for Google from the agentic trade-promotion protocol</span></div><div class="lp-sol"><p><b>The solution:</b> an agentic trade-promotion protocol on Google Cloud. Gemini agents for the brand and the retailer keep one shared record of each deal, check every deduction against it, and measure whether it paid back. SAP, Salesforce and retailer agents plug in.</p><p class="lp-sol-r">New Google Cloud and Gemini revenue from brands and retailers running their trade promotions on the protocol.</p></div></div>
+<a class="lp-cta" href="#verdict">See the full market sizing ↓</a>
+</div>
+</div>
+</section>
+
+<section class="band part p3" id="verdict">
+<div class="wrap">
+<span class="kicker k-g"><i></i><b>02</b>Market sizing and revenue</span>
+<h2>Own the trade-promotion loop: ~$20B a year in Cloud and Gemini consumption</h2>
+<div class="verdict-s"><p class="vwhy">Trade promotion has no shared record between brand and retailer, so $300B a year in promotions doesn't pay back and nobody can prove why. The trade-promotion protocol fixes that for every promotion. Google earns from consumption, not licences: every brand and retailer agent, data refresh and ROI model runs on Gemini and Google Cloud, plus a small fee on money settled through the protocol.</p>
+<div class="rv" role="img" aria-label="Google revenue a year at maturity: large brands $4–12.5B, mid-size brands $1.5–5B, retailers $2.5–10B, settlement fee $0.5–1.5B; core total about $8.5–29B. Upside $5–15B not included.">
+<div class="rv-h"><span class="rv-t">Google revenue a year at maturity (5–7 years), by source</span><ul class="rv-lg"><li><i class="rv-p2"></i>Core: protocol and consumption</li><li><i class="rv-d"></i>Upside</li></ul></div>
+<div class="rv-r" tabindex="0" data-tip="Large brands: $4–12.5B a year. Top 500 CPG brands × $8–25M a year of Cloud and Gemini"><div class="rv-n"><b>Large brands</b><small>Top 500 CPG brands × $8–25M a year of Cloud and Gemini</small></div><div class="rv-p"><i class="rv-b rv-p" style="left:25.00%;width:53.12%"></i><span class="rv-v" style="left:calc(78.12% + 8px)">$4–12.5B</span></div></div><div class="rv-r" tabindex="0" data-tip="Mid-size brands: $1.5–5B a year. ~5,000 brands × $0.3–1M a year, self-serve"><div class="rv-n"><b>Mid-size brands</b><small>~5,000 brands × $0.3–1M a year, self-serve</small></div><div class="rv-p"><i class="rv-b rv-p" style="left:9.38%;width:21.88%"></i><span class="rv-v" style="left:calc(31.25% + 8px)">$1.5–5B</span></div></div><div class="rv-r" tabindex="0" data-tip="Retailers: $2.5–10B a year. ~500 retailers worldwide × $5–20M a year, connecting all their suppliers"><div class="rv-n"><b>Retailers</b><small>~500 retailers worldwide × $5–20M a year, connecting all their suppliers</small></div><div class="rv-p"><i class="rv-b rv-p" style="left:15.62%;width:46.88%"></i><span class="rv-v" style="left:calc(62.50% + 8px)">$2.5–10B</span></div></div><div class="rv-r" tabindex="0" data-tip="Settlement fee: $0.5–1.5B a year. 0.1–0.3% of the $500B+ of trade money settled through the protocol"><div class="rv-n"><b>Settlement fee</b><small>0.1–0.3% of the $500B+ of trade money settled through the protocol</small></div><div class="rv-p"><i class="rv-b rv-p" style="left:3.12%;width:6.25%"></i><span class="rv-v" style="left:calc(9.38% + 8px)">$0.5–1.5B</span></div></div><div class="rv-r" tabindex="0" data-tip="Upside (not in total): $5–15B a year. Other industries with the same problem (electronics, beverages, health), shopper offers through AI agents, media"><div class="rv-n"><b>Upside (not in total)</b><small>Other industries with the same problem (electronics, beverages, health), shopper offers through AI agents, media</small></div><div class="rv-p"><i class="rv-b rv-d" style="left:31.25%;width:62.50%"></i><span class="rv-v" style="left:calc(93.75% + 8px)">$5–15B</span></div></div>
+<div class="rv-r rv-ax"><div></div><div class="rv-p"><span style="left:0.00%">$0B</span><span style="left:25.00%">$4B</span><span style="left:50.00%">$8B</span><span style="left:75.00%">$12B</span><span style="left:100.00%">$16B</span></div></div>
+<div class="rv-tot"><span>Core total</span><b>~$20B a year</b><small>range $8.5–29B · upside adds $5–15B</small></div>
+<div class="rv-tip" hidden></div>
+</div>
+<p class="vfoot"><b>Why not checkout alone:</b> only ~2–6% of trade spend is redeemed at a shopper's checkout, and AI agents complete 0.2% of e-commerce value today (Bain, Apr 2026). The protocol has to cover the brand-to-retailer side, where most of the money is.<br><b>What's sourced:</b> $500B+ trade spend (BCG, 2012), 59% not paying back (McKinsey), deductions at 5–15% of sales (Inmar). Brand and retailer counts, spend per brand and retailer, the settlement fee and the upside are our assumptions.</p></div>
+
+<div class="risk" style="margin-top:20px"><b>Risks to manage:</b> retailers earn from deductions and data sales, so they need a reason to join (lower cost, more brand money) and one anchor retailer first; Amazon blocks outside agents; brands and retailers sharing promotion terms needs an antitrust-safe design; SAP and Salesforce are Google Cloud partners, so they must plug in, not be replaced; anything touching reported revenue (ASC 606) faces audit scrutiny.</div>
+</div>
+</section>
+
+<section class="band part p6" id="losers">
+<div class="wrap">
+<span class="kicker k-r"><i></i><b>03</b>The cost of not measuring ROI</span>
+<h2>Big brands spend billions on promotions without knowing which pay back</h2>
+<p class="lgrp">Pick a company</p>
+<div class="ltabs" role="tablist" aria-label="Companies"><button role="tab" id="lt-pg" aria-controls="lp-pg" aria-selected="true" tabindex="0"><img src="logos/pg.png" alt="" loading="lazy"><span>P&amp;G</span></button><button role="tab" id="lt-pep" aria-controls="lp-pep" aria-selected="false" tabindex="-1"><img src="logos/pep.png" alt="" loading="lazy"><span>PepsiCo</span></button><button role="tab" id="lt-uni" aria-controls="lp-uni" aria-selected="false" tabindex="-1"><img src="logos/uni.png" alt="" loading="lazy"><span>Unilever</span></button><button role="tab" id="lt-mdlz" aria-controls="lp-mdlz" aria-selected="false" tabindex="-1"><img src="logos/mdlz.png" alt="" loading="lazy"><span>Mondelez</span></button><button role="tab" id="lt-kh" aria-controls="lp-kh" aria-selected="false" tabindex="-1"><img src="logos/kh.png" alt="" loading="lazy"><span>Kraft Heinz</span></button><button role="tab" id="lt-gm" aria-controls="lp-gm" aria-selected="false" tabindex="-1"><img src="logos/gm.png" alt="" loading="lazy"><span>General Mills</span></button><button role="tab" id="lt-cag" aria-controls="lp-cag" aria-selected="false" tabindex="-1"><img src="logos/cag.png" alt="" loading="lazy"><span>Conagra</span></button></div>
+<div class="lpan" role="tabpanel" id="lp-pg" aria-labelledby="lt-pg">
+<div class="lq"><p class="lprob">Shoppers are chasing deals and smaller packs. Core operating margin fell <b>0.7 points</b> in FY2026.</p><blockquote>"We must deliver irresistible superiority across product, package, brand communication, retail execution, and value."</blockquote><cite><b>Shailesh Jejurikar</b>, CEO, Procter &amp; Gamble (FY2026 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$870M–1.7B</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-pep" aria-labelledby="lt-pep" hidden>
+<div class="lq"><p class="lprob">Cut snack prices by <b>up to 15%</b> after shoppers pushed back on price rises, then lowered its profit outlook.</p><blockquote>"We will be very surgical … where we see that the biggest friction for higher frequency is price."</blockquote><cite><b>Ramon Laguarta</b>, Chairman and CEO, PepsiCo (Feb 2026 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$240–480M</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-uni" aria-labelledby="lt-uni" hidden>
+<div class="lq"><p class="lprob">Pushed up promotions for the World Cup. Price added only <b>0.6%</b> to sales in the first half of 2026.</p><blockquote>"In Personal Care, we deliberately elevated promotional support behind FIFA World Cup activations."</blockquote><cite><b>Fernando Fernandez</b>, CEO, Unilever (Q2 2026 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>€0.5–1.0B</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-mdlz" aria-labelledby="lt-mdlz" hidden>
+<div class="lq"><p class="lprob">Chocolate price rises drove shoppers away: volume fell <b>3.7%</b> in 2025. Now it is adding more promotions in Europe.</p><blockquote>"We saw higher than expected elasticity."</blockquote><cite><b>Dirk Van de Put</b>, Chairman and CEO, Mondelez (Q4 2025 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$385–770M</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-kh" aria-labelledby="lt-kh" hidden>
+<div class="lq"><p class="lprob">Spending an extra <b>~$700M</b> this year to win shoppers back, while profit falls 16–18%.</p><blockquote>"Disciplined investments to improve the ROI of promotional spend."</blockquote><cite><b>Steve Cahillane</b>, CEO, Kraft Heinz (Q1 2026 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$250–500M</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-gm" aria-labelledby="lt-gm" hidden>
+<div class="lq"><p class="lprob">Cut prices across <b>two-thirds</b> of its US range, but shoppers didn't come back. Profit fell 16%.</p><blockquote>"With our price investment work behind us, our focus in fiscal 2027 is to improve our topline growth."</blockquote><cite><b>Jeff Harmening</b>, Chairman and CEO, General Mills (FY2026 results)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$185–370M</b></div>
+</div>
+<div class="lpan" role="tabpanel" id="lp-cag" aria-labelledby="lt-cag" hidden>
+<div class="lq"><p class="lprob">Ran promotions that <b>lost money</b>. Margin fell 2.7 points and it cut its dividend.</p><blockquote>"We're not going to repeat promos that have been dilutive to the company."</blockquote><cite><b>John Brase</b>, CEO, Conagra Brands (Sep 2026 call)</cite></div>
+<div class="lamt"><small>Could save each year</small><b>$115–225M</b></div>
+</div>
+<p class="ltot">Together: <b>about $2.6–5.2B a year</b> these seven could save by measuring which promotions pay back.</p>
+<p class="note">Estimate: trade spend ≈ 20% of sales (McKinsey); measuring ROI makes 5–10% of it pay back. Illustration, not company figures. PepsiCo covers its North America food business only; Unilever is in euros and converted approximately for the total.</p>
+</div>
+<script>{const tl=document.querySelector('#losers .ltabs'),bs=[...tl.querySelectorAll('button')];
+const sel=b=>{bs.forEach(x=>{const on=x===b;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on})};
+tl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)sel(b)});
+tl.addEventListener('keydown',e=>{const i=bs.indexOf(document.activeElement);if(i<0)return;let j=e.key==='ArrowRight'?(i+1)%bs.length:e.key==='ArrowLeft'?(i-1+bs.length)%bs.length:-1;if(j>=0){e.preventDefault();bs[j].focus();sel(bs[j])}});}</script>
+</section>
+
+<dialog id="sd" aria-label="Stage details">
+<div class="sd-bar"><button class="sd-nav" id="sdPrev" aria-label="Previous stage">&#8249;</button><div class="sd-dots" id="sdDots"></div><span class="sd-count" id="sdCount" aria-live="polite"></span><button class="sd-nav" id="sdNext" aria-label="Next stage">&#8250;</button><button class="sd-x" id="sdClose" aria-label="Close">&#215;</button></div>
+<div class="sd-track" id="sdTrack" tabindex="-1"></div>
+</dialog>
+
+<section class="band part p3" id="why">
+<div class="wrap">
+<span class="kicker k-g"><i></i><b>04</b>Why Google can win</span>
+<h2>Why Google can win the trade-promotion loop</h2>
+<div class="vbox">
+<div class="vh"><span class="vbadge">Why Google</span></div>
+<p>Brands put ~20% of revenue into trade promotions and 59% don't pay back, yet almost no one has built for this. The data sits locked in retailer portals, the work was too manual to automate, and a ~$3.5B software market looked too small beside the $500B+ it governs. Each of those barriers now plays to Google's strengths, and no other big tech serves brands here. Amazon and Walmart are retailers, so brands won't hand them this data.</p>
+<div class="vmap">
+<div class="vr"><span class="vb">Data locked in retailer portals</span><span class="va">→</span><span class="vg">Our retailer ties (agent shopping protocol with Walmart, Target, Shopify) can unlock it</span></div>
+<div class="vr"><span class="vb">Work too manual to automate</span><span class="va">→</span><span class="vg">Gemini agents work portals and paperwork; BigQuery joins the data</span></div>
+<div class="vr"><span class="vb">Software market too small</span><span class="va">→</span><span class="vg">We monetize through Cloud and Gemini consumption, not licences: every brand, retailer and partner agent runs on the layer</span></div>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band part p4" id="cloud">
+<div class="wrap">
+<span class="kicker k-y"><i></i><b>05</b>Cloud consumption</span>
+<h2>Where the cloud consumption is greatest in the loop</h2>
+<div class="cc">
+<div class="ccr top"><span class="cs">Connect the data</span><span class="cp">BigQuery, Analytics Hub</span><div class="cb"><i style="width:100%"></i></div><span class="cv">Highest</span><span class="cw">Every retailer's daily store sales, every deduction and every invoice, stored and refreshed continuously</span></div>
+<div class="ccr top"><span class="cs">Measure every promotion</span><span class="cp">BigQuery ML, Vertex AI</span><div class="cb"><i style="width:90%"></i></div><span class="cv">Very high</span><span class="cw">Models rerun after every promotion, across every product, store and retailer</span></div>
+<div class="ccr"><span class="cs">Recover deductions</span><span class="cp">Gemini agents, Document AI</span><div class="cb"><i style="width:70%"></i></div><span class="cv">High</span><span class="cw">Agents read thousands of documents and portals each week</span></div>
+<div class="ccr"><span class="cs">Plan the next promotion</span><span class="cp">Vertex AI</span><div class="cb"><i style="width:55%"></i></div><span class="cv">Medium</span><span class="cw">Heavy scenario simulation, but in planning cycles, not daily</span></div>
+<div class="ccr"><span class="cs">Add demand signals</span><span class="cp">Search, YouTube, Trends data</span><div class="cb"><i style="width:40%"></i></div><span class="cv">Differentiator</span><span class="cw">Lower volume, but the input no rival cloud can offer</span></div>
+</div>
+<p class="cverd"><b>Verdict:</b> the best cloud opportunity is the data foundation and promotion measurement. They run continuously, grow with every retailer and product added, and lock in the account, while deduction agents pay the bill on day one.</p>
+<p class="note">Consumption ranking is our judgment of data volume and run frequency, not measured spend.</p>
+</div>
+</section>
+
+<section class="band part p6" id="demo">
+<div class="wrap">
+<span class="kicker k-b"><i></i><b>06</b>The protocol in action</span>
+<h2>Introducing TP2, the Trade Promotion Protocol</h2>
+<p class="lede2">How Google would launch it: a protocol, an agent for each company and a shared BigQuery record, switched on from Google Cloud Marketplace and used inside the tools brands and retailers already run. Same family as Agent2Agent (A2A) and the Agent Payments Protocol (AP2).</p>
+<div class="dm-vid"><video src="media/tp2-launch.mp4" poster="media/tp2-launch-poster.jpg" autoplay muted loop playsinline controls preload="metadata"></video></div>
+      <p class="dm-vcap"><b>Launch film, 1:26. Turn the sound on.</b> The product sequence is a live run on Gemini and BigQuery, recorded in real time and edited only to cut the waits between steps.</p>
+      <p class="dm-lh" style="margin-top:18px"><span style="color:#188038">What Google builds:</span> the TP2 protocol on A2A, one Gemini agent per company, and the shared BigQuery record. People use it inside their trade-promotion system, supplier portal or Gemini Enterprise.</p>
+      <div class="dm-steps" style="grid-template-columns:repeat(3,1fr)">
+        <div class="dm-s"><span class="dm-n">The agent changed the plan</span><span class="dm-v"><span class="bad">−51%</span> → <span style="color:#188038">+20% ROI</span></span><p>Last year's $2 off in all 20 stores lost money. The agent found only end-cap stores responded and ran $1 off in those 10.</p></div>
+        <div class="dm-s"><span class="dm-n">Before payment</span><span class="dm-v">$90k caught</span><p>Wrong dates, products, stores and a duplicate in a $516k claim, each returned with a reason. No dispute.</p></div>
+        <div class="dm-s"><span class="dm-n">It learns</span><span class="dm-v">1 click</span><p>The manager approved once. The result is written back to the record, so the next plan starts from it.</p></div>
+      </div>
+      <div class="dm-run"><span><b>11</b>Gemini calls</span><span><b>9</b>BigQuery jobs</span><span><b>7</b>protocol messages</span><span><b>83 s</b>live run</span><a class="dm-cta" href="demo.html" target="_blank" rel="noopener">Open the interactive demo ↗</a></div>
+<p class="note">Concept for discussion, not a Google product. Sample data; Northfield Foods and Harbor Market are fictional; setup and company screens are mock-ups. The agents, protocol messages, claim checks and ROI ran live: checks and ROI are BigQuery SQL, so the numbers are computed, not generated. Music is original, generated for this film.</p>
+</div>
+</section>
+
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S=[
+{n:'Consumer insight and innovation',d:'Finding out what consumers want and turning it into new products: market research, concept testing, recipe and formulation work.',k:[4,2,1],m:{v:'76%',t:'of consumer-product launches fail (BCG 2025)'},
+ mk:[['AI in market research, 2025',4.6,7.97],['AI food formulation and R&D, 2026',2.0,2.0]],mkn:'Total research spend is about $56B (ESOMAR 2024), mostly services.',
+ own:{type:'rev',t:'Research revenue, $B (ESOMAR top-20, 2024)',rows:[['NIQ',4.0],['Nielsen',3.4],['Ipsos',2.6]],note:'Kantar, Circana and Qualtrics revenue not public. AI-native challengers: Simile, Aaru, Listen Labs, Conveo.'},
+ f:[['Simile','Series B, Jul 2026',200],['Simile','Series A, Feb 2026',100],['Listen Labs','Series B, Jan 2026',69],['Conveo','Series A, Sep 2026',50],['Aaru','Series A, Dec 2025',50]],ma:['Qualtrics bought Press Ganey Forsta for $6.75B (closed May 2026)','NIQ IPO, Jul 2025'],
+ why:'Hottest-funded CPG theme; incumbents are large.',src:'BCG; ESOMAR via Ipsos; Future Market Insights; Stratistics; The Next Web; VentureBeat; TechCrunch.'},
+{n:'Sourcing and procurement',d:'Buying ingredients and packaging, managing suppliers, and proving supply-chain compliance (deforestation, emissions rules).',k:[3,2,2],m:{v:'70–75%',t:'of a food processor\'s Scope 3 emissions sit upstream with suppliers (McKinsey)'},
+ mk:[['Procurement software, 2025',8.89,10.1]],mkn:'No sizing found for EUDR/CSRD compliance software.',
+ own:{type:'share',t:'Procurement software share, 2024',rows:[['SAP Ariba',29.1],['Coupa (weak source)',21],['Rest of top 10',8.9],['All others',41]],note:'Top 10 vendors hold 59% (APPS Run The World).'},
+ f:[['osapiens','Series C, Jan 2026',100],['Fragment','Seed + A, Oct 2026',56],['Magentic','Series A, Sep 2026',18],['Opply','Round, Oct 2026',7.5]],ma:['Coupa bought Rossum and Tonkean (May 2026)','Jaggaer bought Ivoflow (Sep 2026)'],
+ why:'Mature suites, but AI agents for CPG sourcing are only now being funded.',src:'Fortune Business Insights; Grand View; APPS Run The World; osapiens; press releases.'},
+{n:'Manufacturing',d:'Running plants: production scheduling, quality, maintenance and line efficiency.',k:[4,2,3],m:{v:'$36K',t:'cost of one hour of unplanned downtime in FMCG; over $10M per plant a year (Siemens 2024, vendor)'},
+ mk:[['Manufacturing execution (MES), 2024–25',5.5,17.6],['Predictive maintenance, 2025',14.2,14.2]],mkn:'Cross-industry figures; no CPG-specific sizing.',
+ own:{type:'share',t:'MES market concentration',rows:[['Top 5 vendors',30],['300+ other vendors',70]],note:'Top 5 hold 25–35%. Leaders: Siemens, Rockwell (leads food & beverage), AVEVA, Honeywell.'},
+ f:[['Tulip','Series D (date unconfirmed)',120],['Augury','Series F, Feb 2025',75]],ma:['No confirmed MES M&A found in 2025–26','Microsoft co-built Siemens Industrial Copilot'],
+ why:'Real pain, but owned by industrial automation giants; not CPG-specific.',src:'Siemens True Cost of Downtime 2024; MarketsandMarkets; Grand View; IoT Analytics.'},
+{n:'Demand and supply planning',d:'Forecasting how much will sell and planning production, inventory and supply to match.',k:[5,2,3],m:{v:'$1.73T',t:'yearly cost of out-of-stocks plus overstock across retail and brands (IHL)'},
+ mk:[['Demand planning, 2025',4.69,5.3],['Demand sensing, 2025',1.47,1.47],['All supply chain software, 2025',38.5,38.5]],mkn:'Gartner sizes total supply chain software at $29B (2023) rising to $62B (2028).',
+ own:{type:'tiles',groups:[['#1 by share (Gartner, %s paywalled)',['SAP']],['Gartner Leaders 2025',['Kinaxis','Blue Yonder','Oracle']],['Nucleus Leaders 2026',['o9','RELEX']],['Challenger',['Anaplan']]]},
+ f:[['Lyric','Series B, Aug 2025',43.5]],ma:['Aera: late-stage round with Accenture, May 2026 (undisclosed)','o9: no round since $116M at $3.7B (2023)','Microsoft pushing supply chain agents (Mar 2026)'],
+ why:'Biggest pain pool, but incumbents own the planning system; the gap is outside demand signals.',src:'IHL; Grand View; Mordor; Gartner; Nucleus Research; Insight Partners.'},
+{n:'Distribution and route to market',d:'Getting product to stores: distributors, field sales, ordering by small shops, and transport.',k:[3,3,2],m:{v:'82%',t:'of India FMCG sales still go through traditional small shops (NIQ, unverified)'},
+ mk:[['Sales force automation, 2025 (all industries)',10.2,10.2],['Transport management, 2025',12,19]],mkn:'No analyst sizes CPG distributor-management software on its own.',
+ own:{type:'tiles',groups:[['Emerging-market B2B ordering',['Udaan','Jumbotail','Wasoko-MaxAB']],['Field sales / distributor software',['Bizom','Salesforce','Ivy Mobility']]],nd:'No share data published.'},
+ f:[['Udaan','Pre-IPO, 2026',160],['Jumbotail','Series D, Jun 2025',120],['Udaan','Round, Jun 2025',114],['Udaan','Round, Feb 2025',75]],ma:['Jumbotail absorbed Solv (Jun 2025)','Wasoko-MaxAB bought Fatura (May 2025)'],
+ why:'Capital-heavy, regional, consolidating; well funded in India.',src:'Entrackr; YourStory; NIQ via search summary; Grand View.'},
+{n:'Pricing, RGM and trade planning',d:'Setting list prices, pack and price architecture (revenue growth management) and planning trade promotions: which discounts, displays and retailer funding to run.',k:[5,4,5],m:{v:'59%',t:'of trade promotions don\'t pay back (72% in the US), on trade spend of ~20% of revenue (McKinsey)'},
+ mk:[['Trade promotion management + optimization, 2025',1.5,1.6],['Trade promotion optimization only, 2024',0.33,0.33]],mkn:'A ~$1.5B software pool governing $500B+ of trade spend. No sizing exists for CPG RGM software.',
+ own:{type:'tiles',groups:[['Platforms',['SAP','Salesforce CG Cloud (TPM agent)','TELUS (Exceedra + Blacksmith)']],['Consultancies',['BCG X RGM AI','McKinsey Periscope','Accenture']],['Startups',['Vividly','Aforza (no round since 2021)']]],nd:'No share data published by any analyst.'},
+ f:[['Vividly','Series B, 2025',30],['Vividly','Series A, 2025',18]],ma:['No AI trade-optimization rounds found beyond Vividly','TELUS built its position by buying Exceedra (2020) and Blacksmith (2021)'],
+ why:'Biggest controllable cost, legacy tools, almost no venture money.',src:'McKinsey; Insight Partners; Spherical Insights; Valuates; Salesforce; BCG; TELUS; Vividly.'},
+{n:'Retail execution and shelf',d:'Making sure the product is on the shelf, priced and displayed as agreed, and tracking what sells using retailer POS data.',k:[4,3,3],m:{v:'42–55%',t:'of agreed in-store displays and promotions actually executed (vendor / old sources)'},
+ mk:[['Retail analytics, 2025–26',6.6,11.3],['Shelf image recognition, 2025',1.8,1.8],['Retail execution apps, 2025',0.29,0.29]],mkn:'Out-of-stocks run ~8.3% (2002 study, still the standard citation).',
+ own:{type:'tiles',groups:[['Retail data',['NIQ ($4.2B rev)','Circana','SPINS','Crisp']],['Execution and shelf images',['FORM + Trax (Gemspring)','Repsly','Salesforce']]],nd:'No share data published.'},
+ f:[['Crisp','Series B1, Dec 2025',26]],ma:['Gemspring bought FORM + Trax image recognition (Feb 2026)','SPINS bought Datasembly (2025) and MikMak (Jan 2026)','Crisp bought Shelf Engine, Atheon, ClearBox, Cantactix (2025)'],
+ why:'Data layer consolidating; the AI that acts on it is open.',src:'Mordor; MarketsandMarkets; Business Wire; AdExchanger; Holland & Hart.'},
+{n:'Marketing, retail media and AI visibility',d:'Advertising on retailer sites (retail media), managing product pages across e-commerce, and showing up in AI-generated answers.',k:[4,2,1],m:{v:'55%',t:'of marketers say missing measurement standards is the top retail media barrier (ANA)'},
+ mk:[['Retail media tech platforms, 2025',3.27,3.27],['Digital shelf analytics, 2025',0.75,0.94],['AI-search visibility (GEO), 2025',0.21,0.76]],mkn:'Ad spend itself is ~$200B globally in 2026 (WPP Media), not software.',
+ own:{type:'share',t:'US retail media ad share, 2025 (eMarketer)',rows:[['Amazon',79.7],['Walmart Connect',8.0],['All others',12.3]],note:'Digital shelf owned by agencies: Profitero (Publicis), Pacvue (Assembly), Flywheel (Omnicom).'},
+ f:[['Profound','Series D, H2 2026',180],['Profound','Series C, Feb 2026',96],['Kevel','Series D, Oct 2026',52],['Bluefish','Series B, Apr 2026',43],['Peec AI','Series A, Nov 2025',21]],ma:['DoorDash agreed to buy Instacart for ~$17B (Oct 2026)'],
+ why:'Most crowded stage; Amazon, Walmart and Google dominate.',src:'eMarketer; WPP Media; ANA; Sacra; press releases.'},
+{n:'Deductions and settlement',d:'After a promotion, the retailer takes money off the brand\'s invoice. The brand must check each deduction, accept valid ones and dispute invalid ones.',k:[4,4,4],m:{v:'$300–500',t:'staff cost to resolve a single $200 deduction (Inmar)'},
+ mk:[['Deductions management software, 2025',1.93,1.93]],mkn:'A second estimate ($5.2B) contradicts itself and is excluded. Invalid deductions: 3–5% (2012 survey) to 5–20% (vendor).',
+ own:{type:'tiles',groups:[['AR / settlement platforms',['HighRadius','SPS Commerce (SupplyPike)','Inmar']],['AI-native and niche',['Glimpse','iNymbus','Promomash']]],nd:'No share data published.'},
+ f:[['Glimpse','Series A, Mar 2026',35]],ma:['SPS Commerce bought SupplyPike for ~$206M (Aug 2024; ~$25M revenue)','SPS Commerce bought Carbon6 for CAD 301M (Jan 2025)','HighRadius: no round since 2021'],
+ why:'Measurable leakage, manual work, one notable AI round.',src:'Inmar; The Business Research Company; TAMradar; Digital Commerce 360; SPS Commerce.'},
+{n:'Promotion ROI measurement',d:'Working out after the fact whether each promotion made money, and feeding that back into the next plan.',k:[5,5,5],m:{v:'57%',t:'of manufacturers lack time and people for this; 50% struggle with data cleanup (POI 2026)'},
+ mk:[],mkn:'No separate market size: it is sold as a module inside TPM suites (~$1.5B). 60% of Vividly\'s new customers came from spreadsheets.',
+ own:{type:'tiles',groups:[['Inside TPM suites',['SAP','Salesforce','TELUS']],['Consultants',['BCG X','McKinsey Periscope']],['Most common tool',['Spreadsheets']]],nd:'No standalone product leader.'},
+ f:[],ma:['No funded standalone startup found'],
+ why:'Nobody owns it at enterprise scale; it closes the loop.',src:'POI 2026; McKinsey; Vividly; BCG.'}];
+const V=[
+['Rule out','Hottest-funded CPG theme (Simile alone raised $300M) and large incumbents like NIQ: we would arrive late and outspent.'],
+['Rule out for now','SAP Ariba and Coupa hold about half the market, and CPG sourcing agents were only just funded. Worth watching, not leading with.'],
+['Rule out','Owned by industrial giants (Siemens, Rockwell), needs plant hardware, and is not specific to CPG.'],
+['Partner','Biggest pain pool, but SAP, Kinaxis and o9 own the planning system. Feed better demand signals into them instead of competing.'],
+['Rule out','Capital-heavy, regional (India and Africa) and consolidating through down rounds.'],
+['Select: the Agree step','Biggest controllable cost (~20% of revenue). The brand and retailer agree each promotion as one shared record, planned in their existing tools (SAP, Salesforce).'],
+['Partner','The shelf-data layer is consolidating under Crisp and SPINS. Use them as the data feed; don\'t rebuild it.'],
+['Rule out','Amazon takes ~80% of US retail media and AI-search visibility already has a $1.8B leader. The most crowded stage.'],
+['Select: the Settle step','Retailer claims are checked against the agreed record automatically, before they become disputed deductions.'],
+['Select: the Measure step','Highest score (5.0) and no one owns it. With a shared record both sides trust, Gemini can measure the true ROI of every promotion.']];
+const vtone=t=>t.startsWith('Select')?['var(--ws)','var(--gd)']:t==='Partner'?['var(--po)','var(--ink)']:['var(--cr)','var(--mute)'];
+const K=['Problem size','Solution gap','Funding gap'];
+const avg=x=>x.k.reduce((a,b)=>a+b,0)/x.k.length;
+const tone=v=>v>=4?['var(--ws)','var(--wsb)','White space','w5']:v>=3?['var(--po)','var(--pob)','Partly open','w3']:['var(--cr)','var(--crb)','Crowded','w1'];
+const chain=document.getElementById('chain'),dlg=document.getElementById('sd'),trk=document.getElementById('sdTrack'),dots=document.getElementById('sdDots'),cnt=document.getElementById('sdCount'),prv=document.getElementById('sdPrev'),nxt=document.getElementById('sdNext');
+chain.innerHTML=S.map((x,i)=>{const v=avg(x),t=tone(v);return `<button class="st ${t[3]}" style="background:${t[0]};--c:${t[1]}" data-i="${i}" aria-pressed="false"><span class="no">${i+1}</span><span class="nm">${esc(x.n)}</span><span class="sc"><b>${v.toFixed(1)}</b> / 5</span><span class="vd" style="color:${vtone(V[i][0])[1]}">${esc(V[i][0])}</span></button>`}).join('');
+const cols=['var(--g)','var(--gs)','var(--or)','var(--crb)'];
+const own=o=>{
+ if(o.type==='share')return `<h3>Who owns it</h3><div class="cap">${esc(o.t)}</div><div class="stk">${o.rows.map((r,i)=>`<div style="width:${r[1]}%;background:${cols[i]};color:${i===1||i===3?'var(--ink)':'#fff'}" title="${esc(r[0])}">${r[1]>=12?Math.round(r[1])+'%':''}</div>`).join('')}</div><ul class="lg">${o.rows.map((r,i)=>`<li><i style="background:${cols[i]}"></i><span>${esc(r[0])}</span><b>${r[1]}%</b></li>`).join('')}</ul><p class="cap" style="margin-top:8px">${esc(o.note)}</p>`;
+ if(o.type==='rev'){const mx=Math.max(...o.rows.map(r=>r[1]));return `<h3>Who owns it</h3><div class="cap">${esc(o.t)}</div>${o.rows.map(r=>`<div class="fd"><span>${esc(r[0])}</span><b>$${r[1]}B</b><div class="t"><i style="width:${r[1]/mx*100}%;background:var(--g)"></i></div></div>`).join('')}<p class="cap" style="margin-top:8px">${esc(o.note)}</p>`}
+ return `<h3>Who owns it</h3>${o.groups.map(g=>`<div class="grp"><h4>${esc(g[0])}</h4>${g[1].map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</div>`).join('')}${o.nd?`<div class="nd">${esc(o.nd)}</div>`:''}`};
+const PL=['of launches fail','of emissions sit with suppliers','per hour of plant downtime','inventory cost a year','of India sales via small shops','of promotions don\'t pay back','of displays run as agreed','of marketers lack measurement','to settle a $200 deduction','lack people to measure it'];
+const OW=[['NIQ','$4.0B revenue'],['SAP Ariba','29% share'],['Top 5 vendors','~30% combined'],['SAP','#1 (Gartner)'],['Fragmented','no share data'],['SAP · Salesforce · TELUS','no share data'],['NIQ · Circana','no share data'],['Amazon','80% of US retail media'],['HighRadius · SPS','no share data'],['Spreadsheets','no product leader']];
+const fund=x=>x.f.reduce((a,r)=>a+r[2],0);
+const mkt=x=>x.mk.length?x.mk[0]:null;
+const rng=r=>r?('$'+(r[1]===r[2]?r[1]:r[1]+'–'+r[2])+'B'):'None alone';
+const cmp=(i,val,lab,max)=>S.map((x,j)=>{const v=val(x);return `<div class="cr${j===i?' on':''}"><span class="cn">${j+1}. ${esc(x.n)}</span><div class="ct"><i style="width:${v?Math.max(1.5,v/max*100):0}%"></i></div><b>${lab(x)}</b></div>`}).join('');
+const slide=i=>{const x=S[i],v=avg(x),t=tone(v),vt=V[i][0];
+ const r=mkt(x),fd=fund(x);
+ return `<section class="sd-slide" aria-label="Stage ${i+1}: ${esc(x.n)}"><div class="wrap">
+ <div class="ph"><div><div class="cap">Stage ${i+1} of 10</div><h2 style="margin:4px 0 6px">${esc(x.n)}</h2><p class="cap" style="margin:0;max-width:80ch">${esc(x.d)}</p></div><span class="tag" style="background:${t[0]};border:1px solid ${t[1]};color:var(--ink)">${t[2]} · ${v.toFixed(1)} / 5</span></div>
+ <div class="verd" style="background:${vtone(vt)[0]};border-left-color:${vt.startsWith('Select')?'var(--wsb)':vt==='Partner'?'var(--pob)':'var(--crb)'}"><span class="vk">${esc(vt)}</span><span>${esc(V[i][1])}</span></div>
+ <div class="kp">
+ <div><span>Problem</span><b>${esc(x.m.v)}</b><em>${esc(PL[i])}</em></div>
+ <div><span>Software market</span><b>${rng(r)}</b><em>${r?esc(r[0]):'sold inside stage 6 tools'}</em></div>
+ <div><span>Who owns it</span><b class="sm">${esc(OW[i][0])}</b><em>${esc(OW[i][1])}</em></div>
+ <div><span>Funding 2025–26</span><b>${fd?'$'+Math.round(fd)+'M':'$0'}</b><em>${x.f.length} round${x.f.length===1?'':'s'} found</em></div>
+ </div>
+ <div class="g2">
+ <div class="box"><h3>Why it scores ${v.toFixed(1)}</h3>${x.k.map((s,j)=>`<div class="br"><span>${K[j]}</span><div class="t"><i style="width:${s*20}%"></i></div><span class="v">${s}/5</span></div>`).join('')}<p class="cap" style="margin:10px 0 0">Score = average of the three. 5 means the most open.</p></div>
+ <div class="box"><h3>Who owns it</h3>${own(x.own).replace('<h3>Who owns it</h3>','')}</div>
+ </div></div></section>`};
+trk.innerHTML=S.map((x,i)=>slide(i)).join('');
+dots.innerHTML=S.map((x,i)=>`<button data-i="${i}" aria-label="Stage ${i+1}: ${esc(x.n)}">${i+1}</button>`).join('');
+let cur=0;const rm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mark=i=>{cur=i;cnt.textContent=`Stage ${i+1} of ${S.length} · ${S[i].n}`;prv.disabled=i===0;nxt.disabled=i===S.length-1;
+ dots.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.i==i));
+ chain.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==i))};
+const go=(i,smooth=true)=>{i=Math.max(0,Math.min(S.length-1,i));trk.scrollTo({left:i*trk.clientWidth,behavior:smooth&&!rm()?'smooth':'auto'});mark(i)};
+trk.addEventListener('scroll',()=>{const i=Math.round(trk.scrollLeft/trk.clientWidth);if(i!==cur)mark(i)},{passive:true});
+chain.addEventListener('click',e=>{const b=e.target.closest('.st');if(!b)return;dlg.showModal();go(+b.dataset.i,false);trk.focus({preventScroll:true})});
+prv.addEventListener('click',()=>go(cur-1));nxt.addEventListener('click',()=>go(cur+1));
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+document.getElementById('sdClose').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}else if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}});
+dlg.addEventListener('close',()=>chain.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed','false')));
+addEventListener('resize',()=>{if(dlg.open)go(cur,false)});
+}
+</script>
+<script>(()=>{const rv=document.querySelector('.rv');if(!rv)return;const tip=rv.querySelector('.rv-tip');
+const show=(r,x,y)=>{tip.textContent=r.dataset.tip;tip.hidden=false;const b=rv.getBoundingClientRect();let l=x-b.left+14,t=y-b.top+14;if(l+tip.offsetWidth>b.width)l=b.width-tip.offsetWidth-8;tip.style.left=l+'px';tip.style.top=t+'px'};
+rv.querySelectorAll('.rv-r[data-tip]').forEach(r=>{r.addEventListener('mousemove',e=>show(r,e.clientX,e.clientY));r.addEventListener('mouseleave',()=>tip.hidden=true);r.addEventListener('focus',()=>{const q=r.getBoundingClientRect();show(r,q.left+q.width/2,q.bottom-10)});r.addEventListener('blur',()=>tip.hidden=true)})})();</script>
+<script>
+/* next-slide cues: one per slide, labelled by what comes next */
+{const L={verdict:'See the full market sizing',market:'See the full market sizing',losers:'See the cost of not measuring ROI',why:'See why Google can win',cloud:'See where cloud consumption peaks',demo:'See the protocol in action'};
+const P=[...document.querySelectorAll('.part')];
+if(!P[0].id)P[0].id='top';
+P.forEach((p,i)=>{const w=p.querySelector(':scope>.wrap')||p;const n=P[i+1];if(w.querySelector(':scope>.scue')||(n&&n.id&&p.querySelector('a[href="#'+n.id+'"]')))return;const a=document.createElement('a');a.className='scue-n';
+ if(n){if(!n.id)n.id='part'+(i+2);const k=n.querySelector('.kicker');a.href='#'+n.id;a.textContent=(L[n.id]||('See '+(k?k.textContent.replace(/^\s*\d+/,'').trim().toLowerCase():'the next slide')))+' ↓'}
+ else{a.href='#'+P[0].id;a.textContent='Back to the top ↑'}
+ w.appendChild(a)})}
+</script>
+</body>
+</html>
